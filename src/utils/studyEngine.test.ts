@@ -1,0 +1,220 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DSKP_DECKS, createEmptyProgress } from '../data/dskpDecks';
+import {
+  applySessionOutcome,
+  buildJumbleLetters,
+  buildMaskedHint,
+  buildMatchPairs,
+  buildQuizQuestions,
+  checkSpellingAnswer,
+  computeStreak,
+  filterAndSortDecks,
+  getDeckStats,
+  getHeatmapDays,
+  getLocalDateKey,
+  getOverallStats,
+  getStreakMilestoneStatus,
+  getWeakWords,
+  getYearMasteryBreakdown,
+  updateWordMastery,
+  validateDeckDraft,
+} from './studyEngine';
+
+test('DSKP curriculum covers Tahun 1 to 6 with valid words', () => {
+  const years = new Set(DSKP_DECKS.map((d) => d.year));
+  assert.deepEqual([...years].sort(), [1, 2, 3, 4, 5, 6]);
+  for (const deck of DSKP_DECKS) {
+    assert.ok(deck.words.length >= 8, `Deck ${deck.id} should have at least 8 words`);
+  }
+});
+
+test('updateWordMastery bounds between 0 and 100', () => {
+  assert.equal(updateWordMastery(0, true), 35);
+  assert.equal(updateWordMastery(80, true), 100);
+  assert.equal(updateWordMastery(10, false), 0);
+  assert.equal(updateWordMastery(50, false), 30);
+});
+
+test('getDeckStats computes mastered count, percent, and status accurately', () => {
+  const deck = DSKP_DECKS[0];
+  const progress = createEmptyProgress();
+  assert.equal(getDeckStats(deck, progress).status, 'not_started');
+  assert.equal(getDeckStats(deck, progress).percent, 0);
+
+  progress.words[deck.words[0].id] = {
+    mastery: 100,
+    correctCount: 3,
+    wrongCount: 0,
+    lastPracticedAt: '2026-12-15',
+  };
+  const mid = getDeckStats(deck, progress);
+  assert.equal(mid.status, 'in_progress');
+  assert.equal(mid.mastered, 1);
+
+  for (const w of deck.words) {
+    progress.words[w.id] = {
+      mastery: 90,
+      correctCount: 3,
+      wrongCount: 0,
+      lastPracticedAt: '2026-12-15',
+    };
+  }
+  const done = getDeckStats(deck, progress);
+  assert.equal(done.status, 'mastered');
+  assert.equal(done.percent, 90);
+});
+
+test('buildQuizQuestions produces 4 distinct options with 1 correct answer', () => {
+  const deck = DSKP_DECKS[0];
+  const allWords = DSKP_DECKS.flatMap((d) => d.words);
+  const questions = buildQuizQuestions(deck.words, allWords, () => 0.42);
+  assert.equal(questions.length, deck.words.length);
+  for (const q of questions) {
+    assert.equal(q.options.length, 4);
+    assert.equal(q.options.filter((o) => o.isCorrect).length, 1);
+    const labels = new Set(q.options.map((o) => o.label));
+    assert.equal(labels.size, 4);
+  }
+});
+
+test('buildMatchPairs pairs English and Malay tiles cleanly', () => {
+  const deck = DSKP_DECKS[1];
+  const tiles = buildMatchPairs(deck.words, 6, () => 0.3);
+  assert.equal(tiles.length, 12);
+  const byWord = new Map<string, number>();
+  for (const t of tiles) {
+    byWord.set(t.wordId, (byWord.get(t.wordId) ?? 0) + 1);
+  }
+  assert.equal(byWord.size, 6);
+  for (const count of byWord.values()) {
+    assert.equal(count, 2);
+  }
+});
+
+test('checkSpellingAnswer normalizes case and whitespace', () => {
+  assert.equal(checkSpellingAnswer('  Pencil Case ', 'pencil case'), true);
+  assert.equal(checkSpellingAnswer('pencel', 'pencil'), false);
+});
+
+test('buildMaskedHint reveals outer letters and hides interior letters', () => {
+  assert.equal(buildMaskedHint('pencil'), 'p _ _ _ _ l');
+  assert.equal(buildMaskedHint('desk'), 'd _ _ k');
+});
+
+test('buildJumbleLetters scrambles letters and preserves multiset', () => {
+  const letters = buildJumbleLetters('frog', () => 0.2);
+  assert.equal(letters.length, 4);
+  assert.deepEqual(
+    letters.map((l) => l.char).sort(),
+    ['F', 'G', 'O', 'R']
+  );
+  assert.notEqual(letters.map((l) => l.char).join(''), 'FROG');
+});
+
+test('computeStreak increments on consecutive day and resets after gap', () => {
+  assert.equal(computeStreak(null, 0, '2026-12-16'), 1);
+  assert.equal(computeStreak('2026-12-16', 4, '2026-12-16'), 4);
+  assert.equal(computeStreak('2026-12-15', 4, '2026-12-16'), 5);
+  assert.equal(computeStreak('2026-12-10', 4, '2026-12-16'), 1);
+});
+
+test('getStreakMilestoneStatus tracks unlocked milestones and remaining days', () => {
+  const s3 = getStreakMilestoneStatus(3);
+  assert.equal(s3.unlockedMilestones.length, 1);
+  assert.equal(s3.currentMilestone?.days, 3);
+  assert.equal(s3.nextMilestone?.days, 7);
+  assert.equal(s3.remainingDays, 4);
+
+  const s60 = getStreakMilestoneStatus(65);
+  assert.equal(s60.unlockedMilestones.length, 5);
+  assert.equal(s60.nextMilestone, null);
+  assert.equal(s60.progressPercent, 100);
+
+  const key = getLocalDateKey(new Date(2026, 11, 16));
+  assert.equal(key, '2026-12-16');
+});
+
+test('applySessionOutcome updates mastery, XP, streak, and session history', () => {
+  const deck = DSKP_DECKS[0];
+  const progress = createEmptyProgress();
+  const outcomes = [
+    { word: deck.words[0], isCorrect: true },
+    { word: deck.words[1], isCorrect: false },
+  ];
+  const { nextProgress, deltas, xpEarned, accuracy } = applySessionOutcome(
+    progress,
+    deck,
+    'quiz',
+    outcomes,
+    42,
+    '2026-12-16T10:00:00.000Z'
+  );
+  assert.equal(accuracy, 50);
+  assert.ok(xpEarned >= 15);
+  assert.equal(nextProgress.sessions.length, 1);
+  assert.equal(nextProgress.streakDays, 1);
+  assert.equal(nextProgress.activityByDate['2026-12-16'], 1);
+  assert.equal(deltas[0].after, 35);
+  assert.equal(deltas[1].after, 0);
+});
+
+test('filterAndSortDecks filters by year, query, and status', () => {
+  const progress = createEmptyProgress();
+  const y3 = filterAndSortDecks(DSKP_DECKS, progress, {
+    year: 3,
+    query: '',
+    status: 'all',
+    sort: 'year_asc',
+  });
+  assert.ok(y3.every((d) => d.year === 3));
+
+  const searched = filterAndSortDecks(DSKP_DECKS, progress, {
+    year: 'all',
+    query: 'dinosaur',
+    status: 'all',
+    sort: 'year_asc',
+  });
+  assert.equal(searched.length, 1);
+  assert.equal(searched[0].id, 'y4-amazing');
+});
+
+test('analytics helpers compute year breakdown, weak words, and heatmap', () => {
+  const progress = createEmptyProgress();
+  progress.words['y1c-1'] = {
+    mastery: 30,
+    correctCount: 1,
+    wrongCount: 2,
+    lastPracticedAt: '2026-12-16',
+  };
+  const breakdown = getYearMasteryBreakdown(DSKP_DECKS, progress);
+  assert.equal(breakdown.length, 6);
+  assert.ok(breakdown[0].percent > 0);
+
+  const weak = getWeakWords(DSKP_DECKS, progress);
+  assert.equal(weak[0].word.id, 'y1c-1');
+
+  const overall = getOverallStats(DSKP_DECKS, progress);
+  assert.equal(overall.totalDecks, DSKP_DECKS.length);
+
+  const heat = getHeatmapDays({ '2026-12-16': 3 }, 14, new Date('2026-12-16T00:00:00Z'));
+  assert.equal(heat.length, 14);
+  assert.equal(heat[13].count, 3);
+});
+
+test('validateDeckDraft rejects missing title or < 2 valid words', () => {
+  assert.equal(
+    validateDeckDraft({ title: 'A', words: [{ word: 'cat', meaning: 'kucing' }] }).valid,
+    false
+  );
+  assert.equal(
+    validateDeckDraft({
+      title: 'Haiwan',
+      words: [
+        { word: 'cat', meaning: 'kucing' },
+        { word: 'dog', meaning: 'anjing' },
+      ],
+    }).valid,
+    true
+  );
+});

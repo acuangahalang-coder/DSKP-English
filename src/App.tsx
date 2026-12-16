@@ -1,0 +1,332 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { DSKP_DECKS, createEmptyProgress } from './data/dskpDecks';
+import { ClassroomView } from './components/ClassroomView';
+import { DeckBuilderView } from './components/DeckBuilderView';
+import { DeckDrawer } from './components/DeckDrawer';
+import { ExploreView } from './components/ExploreView';
+import { ProfileModal } from './components/ProfileModal';
+import { ProgressView } from './components/ProgressView';
+import { StudySession } from './components/StudySession';
+import { ToastList } from './components/ToastList';
+import { TopBar } from './components/TopBar';
+import type {
+  AppState,
+  Classroom,
+  Deck,
+  DeckSortOption,
+  DeckStatusFilter,
+  NavTab,
+  Profile,
+  ProfileProgress,
+  StudyMode,
+  ToastItem,
+  YearLevel,
+} from './types/vocab';
+import { ensureProfileProgress, getInitialState, saveAppState } from './utils/storage';
+import { getStreakMilestoneStatus } from './utils/studyEngine';
+
+export default function App() {
+  const [appState, setAppState] = useState<AppState>(() => getInitialState());
+  const [activeTab, setActiveTab] = useState<NavTab>('explore');
+  const [selectedYear, setSelectedYear] = useState<YearLevel | 'all' | 'custom'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<DeckStatusFilter>('all');
+  const [sortBy, setSortBy] = useState<DeckSortOption>('year_asc');
+
+  const [drawerDeckId, setDrawerDeckId] = useState<string | null>(null);
+  const [editingDeck, setEditingDeck] = useState<Deck | null>(null);
+  const [activeStudy, setActiveStudy] = useState<{ deck: Deck; mode: StudyMode } | null>(null);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  useEffect(() => {
+    saveAppState(appState);
+  }, [appState]);
+
+  const notify = useCallback(
+    (message: string, tone: 'success' | 'info' | 'error' = 'info') => {
+      const id = `t-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+      setToasts((prev) => [...prev, { id, message, tone }]);
+      window.setTimeout(() => {
+        setToasts((prev) => prev.filter((item) => item.id !== id));
+      }, 3600);
+    },
+    []
+  );
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const allDecks = useMemo(
+    () => [...DSKP_DECKS, ...appState.customDecks],
+    [appState.customDecks]
+  );
+
+  const allWordsPool = useMemo(
+    () => allDecks.flatMap((d) => d.words),
+    [allDecks]
+  );
+
+  const activeProfile = useMemo(
+    () =>
+      appState.profiles.find((p) => p.id === appState.activeProfileId) ??
+      appState.profiles[0],
+    [appState.profiles, appState.activeProfileId]
+  );
+
+  const activeProgress = useMemo(
+    () => ensureProfileProgress(appState, activeProfile.id),
+    [appState, activeProfile.id]
+  );
+
+  const drawerDeck = useMemo(
+    () => allDecks.find((d) => d.id === drawerDeckId) ?? null,
+    [allDecks, drawerDeckId]
+  );
+
+  // Support ?autostart=1 query param by jumping right into the first deck's flashcard session
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autostart') === '1' && DSKP_DECKS.length > 0) {
+      setActiveStudy({ deck: DSKP_DECKS[0], mode: 'flashcard' });
+    }
+  }, []);
+
+  const handleStartStudy = (deck: Deck, mode: StudyMode) => {
+    setDrawerDeckId(null);
+    setActiveStudy({ deck, mode });
+  };
+
+  const handleCompleteSession = (
+    nextProgress: ProfileProgress,
+    meta: { deckTitle: string; xpEarned: number; accuracy: number }
+  ) => {
+    const prevMilestone = getStreakMilestoneStatus(activeProgress.streakDays).currentMilestone?.days ?? 0;
+    const nextMilestone = getStreakMilestoneStatus(nextProgress.streakDays).currentMilestone;
+
+    setAppState((prev) => ({
+      ...prev,
+      progressByProfile: {
+        ...prev.progressByProfile,
+        [activeProfile.id]: nextProgress,
+      },
+    }));
+
+    if (nextMilestone && nextMilestone.days > prevMilestone) {
+      notify(
+        `Tahniah! Pencapaian streak ${nextMilestone.days} hari (${nextMilestone.title}) dibuka!`,
+        'success'
+      );
+    } else {
+      notify(
+        `Sesi ${meta.deckTitle} selesai (${meta.accuracy}% · +${meta.xpEarned} XP).`,
+        'success'
+      );
+    }
+  };
+
+  const handleSaveCustomDeck = (deck: Deck) => {
+    setAppState((prev) => {
+      const exists = prev.customDecks.some((d) => d.id === deck.id);
+      const nextCustom = exists
+        ? prev.customDecks.map((d) => (d.id === deck.id ? deck : d))
+        : [deck, ...prev.customDecks];
+      return { ...prev, customDecks: nextCustom };
+    });
+    setEditingDeck(null);
+    setActiveTab('explore');
+    setSelectedYear('custom');
+    notify(`Dek "${deck.title}" berjaya disimpan.`, 'success');
+  };
+
+  const handleDeleteCustomDeck = (deck: Deck) => {
+    setAppState((prev) => ({
+      ...prev,
+      customDecks: prev.customDecks.filter((d) => d.id !== deck.id),
+    }));
+    setDrawerDeckId(null);
+    notify(`Dek "${deck.title}" telah dipadam.`, 'info');
+  };
+
+  const handleCreateClassroom = (classroom: Classroom) => {
+    setAppState((prev) => ({
+      ...prev,
+      classrooms: [classroom, ...prev.classrooms],
+    }));
+    notify(`Kelas "${classroom.name}" (Kod: ${classroom.code}) berjaya dibina.`, 'success');
+  };
+
+  const handleJoinClassroom = (code: string) => {
+    const target = appState.classrooms.find((c) => c.code.toUpperCase() === code);
+    if (!target) {
+      notify(`Kod kelas "${code}" tidak ditemui.`, 'error');
+      return false;
+    }
+    const alreadyIn = target.members.some(
+      (m) => m.name.toLowerCase() === activeProfile.name.toLowerCase()
+    );
+    if (alreadyIn) {
+      notify(`Anda sudah berada dalam kelas ${target.name}.`, 'info');
+      return true;
+    }
+    setAppState((prev) => ({
+      ...prev,
+      classrooms: prev.classrooms.map((c) =>
+        c.id === target.id
+          ? {
+              ...c,
+              members: [
+                ...c.members,
+                {
+                  id: activeProfile.id,
+                  name: activeProfile.name,
+                  avatar: activeProfile.avatar,
+                  role: activeProfile.role,
+                  masteredWords: Object.values(activeProgress.words).filter(
+                    (w) => w.mastery >= 80
+                  ).length,
+                  xp: activeProgress.xp,
+                },
+              ],
+            }
+          : c
+      ),
+    }));
+    notify(`Berjaya menyertai kelas ${target.name}!`, 'success');
+    return true;
+  };
+
+  const handleSelectProfile = (profileId: string) => {
+    setAppState((prev) => ({ ...prev, activeProfileId: profileId }));
+    const chosen = appState.profiles.find((p) => p.id === profileId);
+    if (chosen) notify(`Profil ditukar kepada ${chosen.name}.`, 'info');
+  };
+
+  const handleCreateProfile = (profile: Profile) => {
+    setAppState((prev) => ({
+      ...prev,
+      activeProfileId: profile.id,
+      profiles: [...prev.profiles, profile],
+      progressByProfile: {
+        ...prev.progressByProfile,
+        [profile.id]: createEmptyProgress(),
+      },
+    }));
+    notify(`Profil "${profile.name}" berjaya dicipta.`, 'success');
+  };
+
+  if (activeStudy) {
+    return (
+      <>
+        <StudySession
+          deck={activeStudy.deck}
+          mode={activeStudy.mode}
+          allWordsPool={allWordsPool}
+          progress={activeProgress}
+          onExit={() => setActiveStudy(null)}
+          onCompleteSession={handleCompleteSession}
+        />
+        <ToastList toasts={toasts} onDismiss={dismissToast} />
+      </>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      <TopBar
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          setActiveTab(tab);
+          if (tab !== 'builder') setEditingDeck(null);
+        }}
+        activeProfile={activeProfile}
+        onOpenProfileModal={() => setIsProfileModalOpen(true)}
+      />
+
+      <main className="mx-auto max-w-[1100px] px-4 pb-24 pt-5 md:pb-12">
+        {activeTab === 'explore' && (
+          <ExploreView
+            decks={allDecks}
+            progress={activeProgress}
+            activeProfile={activeProfile}
+            selectedYear={selectedYear}
+            onSelectYear={setSelectedYear}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            statusFilter={statusFilter}
+            onStatusChange={setStatusFilter}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            onOpenDeck={(deck) => setDrawerDeckId(deck.id)}
+            onCreateDeckClick={() => {
+              setEditingDeck(null);
+              setActiveTab('builder');
+            }}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'progress' && (
+          <ProgressView
+            decks={allDecks}
+            progress={activeProgress}
+            onPracticeDeck={handleStartStudy}
+          />
+        )}
+
+        {activeTab === 'builder' && (
+          <DeckBuilderView
+            customDecks={appState.customDecks}
+            editingDeck={editingDeck}
+            activeProfileName={activeProfile.name}
+            onSaveDeck={handleSaveCustomDeck}
+            onCancelEdit={() => {
+              setEditingDeck(null);
+              setActiveTab('explore');
+            }}
+            onOpenDeck={(deck) => setDrawerDeckId(deck.id)}
+            onDeleteDeck={handleDeleteCustomDeck}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'classroom' && (
+          <ClassroomView
+            classrooms={appState.classrooms}
+            allDecks={allDecks}
+            activeProfile={activeProfile}
+            onCreateClassroom={handleCreateClassroom}
+            onJoinClassroom={handleJoinClassroom}
+            onOpenDeck={(deck) => setDrawerDeckId(deck.id)}
+            onNotify={notify}
+          />
+        )}
+      </main>
+
+      <DeckDrawer
+        deck={drawerDeck}
+        progress={activeProgress}
+        onClose={() => setDrawerDeckId(null)}
+        onStartMode={handleStartStudy}
+        onEditCustomDeck={(deck) => {
+          setDrawerDeckId(null);
+          setEditingDeck(deck);
+          setActiveTab('builder');
+        }}
+        onDeleteCustomDeck={handleDeleteCustomDeck}
+      />
+
+      <ProfileModal
+        isOpen={isProfileModalOpen}
+        profiles={appState.profiles}
+        activeProfileId={activeProfile.id}
+        onClose={() => setIsProfileModalOpen(false)}
+        onSelectProfile={handleSelectProfile}
+        onCreateProfile={handleCreateProfile}
+      />
+
+      <ToastList toasts={toasts} onDismiss={dismissToast} />
+    </div>
+  );
+}

@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #FFF6EC;
+  --sf: #FFFFFF;
+  --ink: #2B2260;
+  --mu: #6F679F;
+  --fa: #8F87BD;
+  --ln: #EFE4F5;
+  --l2: #E2D3EF;
+  --vi: #6C4CF1;
+  --v2: #5636D6;
+  --vs: #EFE9FF;
+  --ma: #F43F8E;
+  --ms: #FFE7F1;
+  --am: #FFB020;
+  --as: #FFF1D6;
+  --ad: #8A6100;
+  --gr: #12B886;
+  --gs: #DFF7EE;
+  --gd: #0B7A57;
+  --sk: #339AF0;
+  --ss: #E1F0FF;
+  --sd: #1B6FC2;
+  --re: #FA5252;
+  --rs: #FFE5E5;
+  --rd: #C92A2A;
+  --or: #FF8A3D;
+  --os: #FFE9DB;
+  --od: #D9480F;
+  --g: linear-gradient(135deg, #6C4CF1, #A044E8 55%, #F43F8E);
+  --sh: 0 8px 24px -10px rgb(108 76 241 / 0.22);
+  --fd: 'Baloo 2', ui-rounded, system-ui, sans-serif;
+  --fb: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--fb);
+  font-size: 14.5px;
+  color: var(--ink);
+  background:
+    radial-gradient(900px 500px at 90% -10%, rgb(244 63 142 / 0.12), transparent 60%),
+    radial-gradient(800px 500px at -10% 10%, rgb(108 76 241 / 0.13), transparent 60%),
+    radial-gradient(700px 450px at 55% 110%, rgb(255 176 32 / 0.14), transparent 60%),
+    var(--bg);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--fd);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#B79BFF, #E79AC4);
+  border-radius: 99px;
+}
+
+/* 3D Flashcard Flip */
+.flashcard-scene {
+  perspective: 1200px;
+}
+
+.flashcard-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flashcard-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  25%, 75% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+}
+
+.animate-shake {
+  animation: shakeX 0.38s ease-in-out;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.animate-drawer-in {
+  animation: slideInRight 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-pop-in {
+  animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-card,
+  .animate-shake,
+  .animate-drawer-in,
+  .animate-pop-in {
+    animation: none !important;
+    transition: none !important;
+  }
+}
