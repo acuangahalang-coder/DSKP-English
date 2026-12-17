@@ -18,7 +18,7 @@ import {
   checkSpellingAnswer,
   shuffleArray,
 } from '../utils/studyEngine';
-import { PIXAR_MASCOTS, getWordPixarArtwork } from '../utils/pixarArt';
+import { PIXAR_MASCOTS, getWordPixarArtwork, type PixarAsset } from '../utils/pixarArt';
 import { hushSpeech, playToneFeedback, speakEnglishWord } from '../utils/storage';
 import { PixarIllustration, WordStageShowcase } from './MascotArt';
 import { ProgressRing } from './ProgressRing';
@@ -95,6 +95,12 @@ export function StudySession({
   const [badPairTileIds, setBadPairTileIds] = useState<string[]>([]);
   const [wrongMatchWordIds, setWrongMatchWordIds] = useState<Set<string>>(new Set());
   const [elapsedMatchSec, setElapsedMatchSec] = useState(0);
+  const [matchCombo, setMatchCombo] = useState(0);
+  const [lastMatchedBanner, setLastMatchedBanner] = useState<{
+    word: string;
+    meaning: string;
+    art: PixarAsset;
+  } | null>(null);
 
   // Prepared decks per mode
   const studyWords = useMemo(() => shuffleArray(deck.words), [deck, sessionSeed]);
@@ -230,6 +236,8 @@ export function StudySession({
     setBadPairTileIds([]);
     setWrongMatchWordIds(new Set());
     setElapsedMatchSec(0);
+    setMatchCombo(0);
+    setLastMatchedBanner(null);
     resetForNextCard();
     setSessionSeed((s) => s + 1);
   };
@@ -304,6 +312,16 @@ export function StudySession({
       const nextMatched = [...matchedWordIds, tile.wordId];
       setMatchedWordIds(nextMatched);
       setMatchSelectedTile(null);
+      setMatchCombo((c) => c + 1);
+
+      const pairedWord = deck.words.find((w) => w.id === tile.wordId);
+      if (pairedWord) {
+        setLastMatchedBanner({
+          word: pairedWord.word,
+          meaning: pairedWord.meaning,
+          art: getWordPixarArtwork(pairedWord, deck),
+        });
+      }
 
       if (nextMatched.length >= matchTotalPairs) {
         const pairWords = nextMatched
@@ -322,6 +340,7 @@ export function StudySession({
       playToneFeedback('bad', soundEnabled);
       const pair = [matchSelectedTile.tileId, tile.tileId];
       setBadPairTileIds(pair);
+      setMatchCombo(0);
       setWrongMatchWordIds((prev) => {
         const copy = new Set(prev);
         copy.add(matchSelectedTile.wordId);
@@ -399,6 +418,8 @@ export function StudySession({
             />
             <PixarIllustration
               src={summaryMascot.src}
+              fallbackSrc={'fallbackSrc' in summaryMascot ? summaryMascot.fallbackSrc : undefined}
+              fallbackSvgKey={'fallbackSvgKey' in summaryMascot ? summaryMascot.fallbackSvgKey : undefined}
               alt={summaryMascot.alt}
               fallbackEmoji="🏆"
               eager
@@ -442,6 +463,8 @@ export function StudySession({
                       <PixarIllustration
                         src={wordArt.src}
                         svgKey={wordArt.svgKey}
+                        fallbackSrc={wordArt.fallbackSrc}
+                        fallbackSvgKey={wordArt.fallbackSvgKey}
                         alt={wordArt.alt}
                         fallbackEmoji={deck.icon}
                         className="h-8 w-8 shrink-0 rounded-xl border border-[var(--ln)]"
@@ -537,6 +560,8 @@ export function StudySession({
             <WordStageShowcase
               src={currentWordArt.src}
               svgKey={currentWordArt.svgKey}
+              fallbackSrc={currentWordArt.fallbackSrc}
+              fallbackSvgKey={currentWordArt.fallbackSvgKey}
               alt={currentWordArt.alt}
               fallbackEmoji={deck.icon}
               size="lg"
@@ -675,6 +700,8 @@ export function StudySession({
             <WordStageShowcase
               src={currentWordArt.src}
               svgKey={currentWordArt.svgKey}
+              fallbackSrc={currentWordArt.fallbackSrc}
+              fallbackSvgKey={currentWordArt.fallbackSvgKey}
               alt={currentWordArt.alt}
               fallbackEmoji={deck.icon}
               size="md"
@@ -740,23 +767,50 @@ export function StudySession({
           </div>
         )}
 
-        {/* 3. MATCH MODE */}
+        {/* 3. MATCH MODE WITH 3D ARTWORK & COMBO */}
         {mode === 'match' && (
-          <div className="mx-auto w-full max-w-[680px]">
-            <div className="mb-3.5 flex items-center justify-between">
+          <div className="mx-auto w-full max-w-[700px]">
+            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-extrabold text-[var(--ink)]">
                 Padankan perkataan Inggeris dengan maksud Bahasa Melayu
               </span>
-              <span className="tabular-nums font-display rounded-full bg-[var(--nav)] px-4 py-1 text-base font-bold text-white">
-                {elapsedMatchSec}s
-              </span>
+              <div className="flex items-center gap-2">
+                {matchCombo >= 2 && (
+                  <span className="animate-pop-in rounded-full bg-[var(--as)] px-3 py-1 text-xs font-extrabold text-[var(--ad)] shadow-xs">
+                    🔥 Kombo ×{matchCombo}
+                  </span>
+                )}
+                <span className="tabular-nums font-display rounded-full bg-[var(--nav)] px-4 py-1 text-base font-bold text-white">
+                  {elapsedMatchSec}s
+                </span>
+              </div>
             </div>
+
+            {lastMatchedBanner && (
+              <div className="animate-pop-in mb-3 flex items-center gap-2.5 rounded-2xl bg-[var(--gs)] px-3.5 py-2 text-xs font-extrabold text-[var(--gd)] shadow-xs">
+                <PixarIllustration
+                  src={lastMatchedBanner.art.src}
+                  svgKey={lastMatchedBanner.art.svgKey}
+                  fallbackSrc={lastMatchedBanner.art.fallbackSrc}
+                  fallbackSvgKey={lastMatchedBanner.art.fallbackSvgKey}
+                  alt=""
+                  fallbackEmoji={deck.icon}
+                  eager
+                  className="h-8 w-8 shrink-0 rounded-xl border border-white"
+                />
+                <span>
+                  Tepat! <strong className="text-[var(--ink)]">{lastMatchedBanner.word}</strong> = {lastMatchedBanner.meaning}
+                </span>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {matchTiles.map((tile) => {
                 const isMatched = matchedWordIds.includes(tile.wordId);
                 const isSelected = matchSelectedTile?.tileId === tile.tileId;
                 const isBad = badPairTileIds.includes(tile.tileId);
+                const tileWord = tile.side === 'en' ? deck.words.find((w) => w.id === tile.wordId) : undefined;
+                const tileArt = tileWord ? getWordPixarArtwork(tileWord, deck) : null;
 
                 return (
                   <button
@@ -764,7 +818,7 @@ export function StudySession({
                     type="button"
                     disabled={isMatched}
                     onClick={() => handleTileClick(tile)}
-                    className={`min-h-[78px] rounded-[20px] p-3 text-center text-[13.5px] font-extrabold shadow-[var(--sh)] transition-all ${
+                    className={`flex min-h-[96px] flex-col items-center justify-center gap-1.5 rounded-[20px] p-2.5 text-center text-[13.5px] font-extrabold shadow-[var(--sh)] transition-all ${
                       isMatched
                         ? 'pointer-events-none scale-90 opacity-0'
                         : isBad
@@ -774,7 +828,23 @@ export function StudySession({
                         : 'bg-white text-[var(--ink)] hover:-translate-y-0.5'
                     }`}
                   >
-                    {tile.text}
+                    {tileArt ? (
+                      <PixarIllustration
+                        src={tileArt.src}
+                        svgKey={tileArt.svgKey}
+                        fallbackSrc={tileArt.fallbackSrc}
+                        fallbackSvgKey={tileArt.fallbackSvgKey}
+                        alt=""
+                        fallbackEmoji={deck.icon}
+                        eager
+                        className="h-11 w-11 shrink-0 rounded-xl"
+                      />
+                    ) : (
+                      <span className="rounded-full bg-[var(--s2)] px-2 py-0.5 text-[9.5px] font-extrabold tracking-wider text-[var(--fa)] uppercase">
+                        Maksud BM
+                      </span>
+                    )}
+                    <span className="leading-tight">{tile.text}</span>
                   </button>
                 );
               })}
@@ -788,6 +858,8 @@ export function StudySession({
             <WordStageShowcase
               src={currentWordArt.src}
               svgKey={currentWordArt.svgKey}
+              fallbackSrc={currentWordArt.fallbackSrc}
+              fallbackSvgKey={currentWordArt.fallbackSvgKey}
               alt={currentWordArt.alt}
               fallbackEmoji={deck.icon}
               size="md"
@@ -865,6 +937,8 @@ export function StudySession({
             <WordStageShowcase
               src={currentWordArt.src}
               svgKey={currentWordArt.svgKey}
+              fallbackSrc={currentWordArt.fallbackSrc}
+              fallbackSvgKey={currentWordArt.fallbackSvgKey}
               alt={currentWordArt.alt}
               fallbackEmoji={deck.icon}
               size="md"
@@ -984,6 +1058,8 @@ export function StudySession({
               <WordStageShowcase
                 src={currentWordArt.src}
                 svgKey={currentWordArt.svgKey}
+                fallbackSrc={currentWordArt.fallbackSrc}
+                fallbackSvgKey={currentWordArt.fallbackSvgKey}
                 alt={currentWordArt.alt}
                 fallbackEmoji={deck.icon}
                 size="md"
@@ -1051,6 +1127,8 @@ export function StudySession({
             <WordStageShowcase
               src={currentWordArt.src}
               svgKey={currentWordArt.svgKey}
+              fallbackSrc={currentWordArt.fallbackSrc}
+              fallbackSvgKey={currentWordArt.fallbackSvgKey}
               alt={currentWordArt.alt}
               fallbackEmoji={deck.icon}
               size="md"

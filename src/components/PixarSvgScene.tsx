@@ -1,5 +1,15 @@
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
+import { ANIMATED_GND, BATCH1_SVG_MARKUP } from '../anim/batch1';
+import { BATCH2_SVG_MARKUP } from '../anim/batch2';
+import { BATCH3_SVG_MARKUP } from '../anim/batch3';
 import { PIXAR_SVG_SCENES, type SvgOp } from '../utils/pixarSvgArt';
+
+const ANIMATED_SVG_MARKUP: Record<string, string> = {
+  ...BATCH1_SVG_MARKUP,
+  ...BATCH2_SVG_MARKUP,
+  ...BATCH3_SVG_MARKUP,
+  rect: BATCH3_SVG_MARKUP.rectangle,
+};
 
 interface PixarSvgSceneProps {
   sceneKey: string;
@@ -10,7 +20,21 @@ interface PixarSvgSceneProps {
 export function PixarSvgScene({ sceneKey, alt, className = '' }: PixarSvgSceneProps) {
   const rawId = useId();
   const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const batchMarkup = ANIMATED_SVG_MARKUP[sceneKey];
   const ops: SvgOp[] = PIXAR_SVG_SCENES[sceneKey] ?? PIXAR_SVG_SCENES._orb;
+
+  const animDelay = useMemo(() => {
+    let hash = 0;
+    for (let i = 0; i < sceneKey.length; i++) {
+      hash = (hash * 31 + sceneKey.charCodeAt(i)) % 300;
+    }
+    return `${(hash / 100).toFixed(2)}s`;
+  }, [sceneKey]);
+
+  const animatedHtml = useMemo(
+    () => (batchMarkup ? `${ANIMATED_GND}<g class="bob">${batchMarkup}</g>` : ''),
+    [batchMarkup]
+  );
 
   const defs: Array<
     | { kind: 'radial'; id: string; c1: string; c2: string; c3: string }
@@ -157,6 +181,31 @@ export function PixarSvgScene({ sceneKey, alt, className = '' }: PixarSvgScenePr
     }
   };
 
+  if (batchMarkup) {
+    return (
+      <svg
+        viewBox="0 0 200 200"
+        role="img"
+        aria-label={alt}
+        className={`art ${className}`}
+        style={{ '--bd': animDelay } as React.CSSProperties}
+      >
+        <defs>
+          <radialGradient id={`${uid}-bg`} cx="45%" cy="30%" r="74%">
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="0.52" stopColor="#F7F2FF" />
+            <stop offset="1" stopColor="#DCD2F5" />
+          </radialGradient>
+          <filter id={`${uid}-sh`} x="-30%" y="-30%" width="160%" height="170%">
+            <feDropShadow dx="0" dy="5" stdDeviation="4.5" floodColor="#3B2F6B" floodOpacity="0.26" />
+          </filter>
+        </defs>
+        <circle cx="100" cy="97" r="93" fill={`url(#${uid}-bg)`} />
+        <g filter={`url(#${uid}-sh)`} dangerouslySetInnerHTML={{ __html: animatedHtml }} />
+      </svg>
+    );
+  }
+
   const renderedOps = ops.map((op, i) => renderOp(op, `${uid}-op-${i}`));
 
   return (
@@ -164,7 +213,8 @@ export function PixarSvgScene({ sceneKey, alt, className = '' }: PixarSvgScenePr
       viewBox="0 0 200 200"
       role="img"
       aria-label={alt}
-      className={className}
+      className={`art ${className}`}
+      style={{ '--bd': animDelay } as React.CSSProperties}
     >
       <defs>
         <radialGradient id={`${uid}-bg`} cx="45%" cy="30%" r="74%">
@@ -192,7 +242,7 @@ export function PixarSvgScene({ sceneKey, alt, className = '' }: PixarSvgScenePr
         )}
       </defs>
       <circle cx="100" cy="97" r="93" fill={`url(#${uid}-bg)`} />
-      <g filter={`url(#${uid}-sh)`}>{renderedOps}</g>
+      <g className="bob" filter={`url(#${uid}-sh)`}>{renderedOps}</g>
     </svg>
   );
 }

@@ -11,6 +11,7 @@ import { ProgressView } from './components/ProgressView';
 import { StudySession } from './components/StudySession';
 import { ToastList } from './components/ToastList';
 import { TopBar } from './components/TopBar';
+import { SvgDefs } from './anim/Defs';
 import type {
   AppState,
   Classroom,
@@ -253,6 +254,7 @@ export default function App() {
   if (activeStudy) {
     return (
       <>
+        <SvgDefs />
         <WaveBackdrop />
         <StudySession
           deck={activeStudy.deck}
@@ -270,6 +272,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen">
+      <SvgDefs />
       <WaveBackdrop />
 
       <TopBar

@@ -234,6 +234,8 @@ export function ExploreView({
         <div className="shrink-0">
           <PixarIllustration
             src={PIXAR_MASCOTS.trophy.src}
+            fallbackSrc={PIXAR_MASCOTS.trophy.fallbackSrc}
+            fallbackSvgKey={PIXAR_MASCOTS.trophy.fallbackSvgKey}
             alt={PIXAR_MASCOTS.trophy.alt}
             fallbackEmoji="🏆"
             eager
@@ -577,6 +579,8 @@ export function ExploreView({
                     <PixarIllustration
                       src={art.src}
                       svgKey={art.svgKey}
+                      fallbackSrc={art.fallbackSrc}
+                      fallbackSvgKey={art.fallbackSvgKey}
                       alt={art.alt}
                       fallbackEmoji={deck.icon}
                       className="h-full w-full"
@@ -712,6 +716,8 @@ export function ExploreView({
                     <PixarIllustration
                       src={art.src}
                       svgKey={art.svgKey}
+                      fallbackSrc={art.fallbackSrc}
+                      fallbackSvgKey={art.fallbackSvgKey}
                       alt={art.alt}
                       fallbackEmoji={d.icon}
                       className="h-11 w-14 shrink-0 rounded-xl border border-[var(--ln)]"

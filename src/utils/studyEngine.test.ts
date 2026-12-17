@@ -102,6 +102,26 @@ test('buildSentenceQuestions shuffles Super Minds options, matches distinct word
     assert.ok(q.linkedWord.word.length > 0);
   }
 
+  assert.equal(allDecks.length, 68);
+
+  const enrichedChecks: Array<{ id: string; expectedWords: string[] }> = [
+    { id: 'dskp-s1', expectedWords: ['sister', 'brother', 'grandmother', 'grandfather', 'nose', 'ear', 'mouth', 'foot'] },
+    { id: 'sm1-2', expectedWords: ['teddy bear', 'doll', 'toy car', 'circle', 'square', 'triangle', 'star', 'rectangle'] },
+    { id: 'sm1-4', expectedWords: ['orange', 'grapes', 'watermelon', 'mango'] },
+    { id: 'sm2-2', expectedWords: ['hat', 'socks', 'dress'] },
+    { id: 'sm2-4', expectedWords: ['water'] },
+    { id: 'sm3-5', expectedWords: ['bicycle', 'aeroplane'] },
+  ];
+  for (const check of enrichedChecks) {
+    const targetDeck = allDecks.find((d) => d.id === check.id);
+    assert.ok(targetDeck, `Missing enriched deck ${check.id}`);
+    assert.ok((targetDeck.sentenceQuestions?.length ?? 0) >= 5, `Expected enriched sentenceQuestions in ${check.id}`);
+    const wordSet = new Set(targetDeck.words.map((w) => w.word.toLowerCase()));
+    for (const term of check.expectedWords) {
+      assert.ok(wordSet.has(term), `Missing "${term}" in ${check.id}`);
+    }
+  }
+
   for (const deck of allDecks) {
     const qs = buildSentenceQuestions(deck, allWords, () => 0.57);
     assert.ok(qs.length > 0, `Expected sentence questions for ${deck.id}`);

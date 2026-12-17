@@ -1,6 +1,7 @@
 import { BarChart3, GraduationCap, Home, PlusCircle, Volume2, VolumeX } from 'lucide-react';
 import type { NavTab, Profile } from '../types/vocab';
-import { StarArt } from './MascotArt';
+import { PIXAR_MASCOTS } from '../utils/pixarArt';
+import { PixarIllustration } from './MascotArt';
 
 interface TopBarProps {
   activeTab: NavTab;
@@ -40,10 +41,17 @@ export function TopBar({
           >
             <span
               aria-hidden="true"
-              className="grid h-9 w-9 place-items-center rounded-[13px] shadow-[var(--sh)]"
+              className="grid h-9 w-9 place-items-center overflow-hidden rounded-[13px] shadow-[var(--sh)]"
               style={{ background: 'linear-gradient(140deg, #8E7FF5, #FFB877)' }}
             >
-              <StarArt size={24} />
+              <PixarIllustration
+                src={PIXAR_MASCOTS.star.src}
+                fallbackSvgKey={PIXAR_MASCOTS.star.fallbackSvgKey}
+                alt=""
+                fallbackEmoji="⭐"
+                eager
+                className="h-7 w-7 bg-transparent"
+              />
             </span>
             <span className="font-display text-[18px] font-extrabold tracking-tight text-[var(--ink)]">
               DSKp English

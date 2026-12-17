@@ -55,25 +55,31 @@ export function StarArt({ size = 24 }: { size?: number }) {
 interface PixarIllustrationProps {
   src: string;
   svgKey?: string;
+  fallbackSrc?: string;
+  fallbackSvgKey?: string;
   alt: string;
   className?: string;
   fallbackEmoji?: string;
   eager?: boolean;
 }
 
+type FallbackStage = 'primary' | 'fallbackSrc' | 'fallbackSvg' | 'emoji';
+
 export function PixarIllustration({
   src,
   svgKey,
+  fallbackSrc,
+  fallbackSvgKey,
   alt,
   className = '',
   fallbackEmoji = '✨',
   eager = false,
 }: PixarIllustrationProps) {
-  const [failed, setFailed] = useState(false);
+  const [stage, setStage] = useState<FallbackStage>('primary');
 
   useEffect(() => {
-    setFailed(false);
-  }, [src, svgKey]);
+    setStage('primary');
+  }, [src, svgKey, fallbackSrc, fallbackSvgKey]);
 
   if (svgKey) {
     return (
@@ -83,7 +89,20 @@ export function PixarIllustration({
     );
   }
 
-  if (failed || !src) {
+  const activeSrc =
+    stage === 'primary' ? src : stage === 'fallbackSrc' ? (fallbackSrc ?? '') : '';
+
+  const resolvedSvgFallback = fallbackSvgKey ?? svgKey;
+
+  if (!activeSrc || stage === 'fallbackSvg' || stage === 'emoji') {
+    if (stage !== 'emoji' && resolvedSvgFallback) {
+      return (
+        <div className={`grid place-items-center bg-[#F3EEFF] ${className}`}>
+          <PixarSvgScene sceneKey={resolvedSvgFallback} alt={alt} className="h-full w-full" />
+        </div>
+      );
+    }
+
     return (
       <div
         role="img"
@@ -98,15 +117,31 @@ export function PixarIllustration({
     );
   }
 
+  const isFluentPng = /_3d(?:_default)?\.png$/i.test(activeSrc);
+  const keepTransparent = className.includes('bg-transparent');
+  const fitClass = isFluentPng
+    ? `object-contain ${keepTransparent ? '' : 'p-1.5 bg-[#F6F2FF]'} drop-shadow-[0_6px_8px_rgba(43,35,80,0.22)]`
+    : 'object-cover';
+
+  const handleError = () => {
+    if (stage === 'primary' && fallbackSrc) {
+      setStage('fallbackSrc');
+    } else if (resolvedSvgFallback) {
+      setStage('fallbackSvg');
+    } else {
+      setStage('emoji');
+    }
+  };
+
   return (
     <img
-      src={src}
+      src={activeSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      onError={() => setFailed(true)}
-      className={`object-cover ${className}`}
+      onError={handleError}
+      className={`${fitClass} ${className}`}
     />
   );
 }
@@ -114,6 +149,8 @@ export function PixarIllustration({
 interface WordStageShowcaseProps {
   src: string;
   svgKey?: string;
+  fallbackSrc?: string;
+  fallbackSvgKey?: string;
   alt: string;
   fallbackEmoji?: string;
   size?: 'lg' | 'md';
@@ -122,6 +159,8 @@ interface WordStageShowcaseProps {
 export function WordStageShowcase({
   src,
   svgKey,
+  fallbackSrc,
+  fallbackSvgKey,
   alt,
   fallbackEmoji = '✨',
   size = 'lg',
@@ -165,11 +204,13 @@ export function WordStageShowcase({
         ⭐
       </span>
 
-      {/* Circular 3D Disney Pixar Word Illustration (JPEG or 3D-shaded SVG) */}
-      <div className="animate-stage-bob relative z-10 h-[84%] w-[84%] overflow-hidden rounded-full bg-[#F3EEFF] shadow-[0_8px_22px_-10px_rgb(90_76_180_/_0.35)] ring-4 ring-white/85">
+      {/* Circular 3D Disney Pixar / Fluent 3D / Animated SVG Word Illustration */}
+      <div className="animate-stage-bob relative z-10 h-[84%] w-[84%] overflow-hidden rounded-full bg-gradient-to-b from-white to-[#F3EEFF] shadow-[0_8px_22px_-10px_rgb(90_76_180_/_0.35)] ring-4 ring-white/85">
         <PixarIllustration
           src={src}
           svgKey={svgKey}
+          fallbackSrc={fallbackSrc}
+          fallbackSvgKey={fallbackSvgKey}
           alt={alt}
           fallbackEmoji={fallbackEmoji}
           eager

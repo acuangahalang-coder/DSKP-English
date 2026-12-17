@@ -162,13 +162,108 @@ h1, h2, h3, .font-display {
   animation: sparkleFloat 5.6s ease-in-out infinite;
 }
 
+/* Expressive SVG character animations (bob, blink, sway, wave, rise, twinkle) */
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.art .bob {
+  animation: artBob 3.4s ease-in-out infinite;
+  animation-delay: var(--bd, 0s);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes artBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.art .blink {
+  animation: artBlink 4.8s infinite;
+  animation-delay: calc(var(--bd, 0s) + 0.7s);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes artBlink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94%, 96% { transform: scaleY(0.06); }
+}
+
+.art .sway {
+  animation: artSway 3s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 20% 80%;
+}
+
+@keyframes artSway {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(6deg); }
+}
+
+.art .wave {
+  animation: artWave 1.7s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+}
+
+@keyframes artWave {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(9deg); }
+}
+
+.art .steam,
+.art .rise {
+  animation: artSteam 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+}
+
+@keyframes artSteam {
+  0% { opacity: 0; transform: translateY(5px); }
+  35% { opacity: 0.75; }
+  100% { opacity: 0; transform: translateY(-11px); }
+}
+
+.art .twinkle,
+.art .glowp {
+  animation: artTwinkle 1.5s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes artTwinkle {
+  from { opacity: 0.25; transform: scale(0.75); }
+  to { opacity: 1; transform: scale(1.15); }
+}
+
+.art .dash {
+  animation: artDash 2.2s linear infinite;
+}
+
+@keyframes artDash {
+  to { stroke-dashoffset: -44; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flashcard-card,
   .animate-shake,
   .animate-drawer-in,
   .animate-pop-in,
   .animate-stage-bob,
-  .animate-sparkle-float {
+  .animate-sparkle-float,
+  .art .bob,
+  .art .blink,
+  .art .sway,
+  .art .wave,
+  .art .steam,
+  .art .rise,
+  .art .twinkle,
+  .art .glowp,
+  .art .dash {
     animation: none !important;
     transition: none !important;
   }

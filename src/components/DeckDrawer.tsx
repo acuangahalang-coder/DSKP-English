@@ -125,6 +125,8 @@ export function DeckDrawer({
             <PixarIllustration
               src={deckArt.src}
               svgKey={deckArt.svgKey}
+              fallbackSrc={deckArt.fallbackSrc}
+              fallbackSvgKey={deckArt.fallbackSvgKey}
               alt={deckArt.alt}
               fallbackEmoji={deck.icon}
               eager
@@ -211,6 +213,8 @@ export function DeckDrawer({
                     <PixarIllustration
                       src={wordArt.src}
                       svgKey={wordArt.svgKey}
+                      fallbackSrc={wordArt.fallbackSrc}
+                      fallbackSvgKey={wordArt.fallbackSvgKey}
                       alt={wordArt.alt}
                       fallbackEmoji={deck.icon}
                       className="h-10 w-10 shrink-0 rounded-[13px] border border-[var(--ln)]"

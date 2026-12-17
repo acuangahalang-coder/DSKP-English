@@ -4,13 +4,48 @@ import { resolveSvgSceneKey } from './pixarSvgArt';
 export interface PixarAsset {
   src: string;
   svgKey?: string;
+  fallbackSrc?: string;
+  fallbackSvgKey?: string;
   alt: string;
+}
+
+const FLUENT_CDN = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
+const SKIN_TONE_DEFAULT_FOLDERS = new Set([
+  'Nose',
+  'Ear',
+  'Raised hand',
+  'Foot',
+  'Woman',
+  'Man',
+  'Girl',
+  'Boy',
+  'Old woman',
+  'Old man',
+]);
+const FOLDER_RENAMES: Record<string, string> = {
+  'Red triangle pointed up': 'Red triangle',
+};
+
+export function fluent3dUrl(folderName: string): string {
+  const folder = FOLDER_RENAMES[folderName] ?? folderName;
+  const slug = folder.toLowerCase().replace(/ /g, '_');
+  if (SKIN_TONE_DEFAULT_FOLDERS.has(folder)) {
+    return `${FLUENT_CDN}${encodeURIComponent(folder)}/Default/3D/${slug}_3d_default.png`;
+  }
+  return `${FLUENT_CDN}${encodeURIComponent(folder)}/3D/${slug}_3d.png`;
 }
 
 export const PIXAR_MASCOTS = {
   trophy: {
-    src: '/src/assets/images/mascot_trophy_3d_1797473014523.jpg',
-    alt: 'Ilustrasi 3D trofi emas gaya animasi Pixar',
+    src: fluent3dUrl('Trophy'),
+    fallbackSrc: '/src/assets/images/mascot_trophy_3d_1797473014523.jpg',
+    fallbackSvgKey: 'trophy',
+    alt: 'Ilustrasi 3D trofi emas gaya animasi Fluent Pixar',
+  },
+  star: {
+    src: fluent3dUrl('Star'),
+    fallbackSvgKey: 'star',
+    alt: 'Ilustrasi 3D bintang ceria gaya animasi Fluent Pixar',
   },
   lessons: {
     src: '/src/assets/images/mascot_lessons_3d_1797473016480.jpg',
@@ -59,14 +94,44 @@ export const PIXAR_MASCOTS = {
 } as const;
 
 export const WORD_PIXAR_ART: Record<string, PixarAsset> = {
-  // Tahun 1: At School & Classroom
+  // Tahun 1: At School & Classroom (diganti dengan aset Fluent 3D + SVG khas)
   'y1c-1': { src: '/src/assets/images/words/y1c-1.jpg', alt: 'Ilustrasi 3D Pixar pensel kayu kuning' },
-  'y1c-2': { src: '/src/assets/images/words/y1c-2.jpg', alt: 'Ilustrasi 3D Pixar pemadam getah pastel' },
-  'y1c-3': { src: '/src/assets/images/words/y1c-3.jpg', alt: 'Ilustrasi 3D Pixar pembaris kayu berwarna-warni' },
-  'y1c-4': { src: '/src/assets/images/words/y1c-4.jpg', alt: 'Ilustrasi 3D Pixar buku nota berlingkar pastel' },
-  'y1c-5': { src: '/src/assets/images/words/y1c-5.jpg', alt: 'Ilustrasi 3D Pixar meja kayu murid' },
-  'y1c-6': { src: '/src/assets/images/words/y1c-6.jpg', alt: 'Ilustrasi 3D Pixar kerusi bilik darjah biru' },
-  'y1c-7': { src: '/src/assets/images/words/y1c-7.jpg', alt: 'Ilustrasi 3D Pixar kotak pensel berzip ungu dan firus' },
+  'y1c-2': {
+    src: '',
+    svgKey: 'rubber',
+    fallbackSrc: '/src/assets/images/words/y1c-2.jpg',
+    alt: 'Ilustrasi 3D pemadam getah pastel (rubber)',
+  },
+  'y1c-3': {
+    src: fluent3dUrl('Straight ruler'),
+    fallbackSrc: '/src/assets/images/words/y1c-3.jpg',
+    fallbackSvgKey: 'ruler',
+    alt: 'Ilustrasi 3D Fluent pembaris lurus (ruler)',
+  },
+  'y1c-4': {
+    src: fluent3dUrl('Notebook'),
+    fallbackSrc: '/src/assets/images/words/y1c-4.jpg',
+    fallbackSvgKey: 'notebook',
+    alt: 'Ilustrasi 3D Fluent buku nota (notebook)',
+  },
+  'y1c-5': {
+    src: '',
+    svgKey: 'desk',
+    fallbackSrc: '/src/assets/images/words/y1c-5.jpg',
+    alt: 'Ilustrasi 3D meja murid dengan buku dan pensel (desk)',
+  },
+  'y1c-6': {
+    src: fluent3dUrl('Chair'),
+    fallbackSrc: '/src/assets/images/words/y1c-6.jpg',
+    fallbackSvgKey: 'chair',
+    alt: 'Ilustrasi 3D Fluent kerusi bilik darjah (chair)',
+  },
+  'y1c-7': {
+    src: fluent3dUrl('Clutch bag'),
+    fallbackSrc: '/src/assets/images/words/y1c-7.jpg',
+    fallbackSvgKey: 'pencilcase',
+    alt: 'Ilustrasi 3D Fluent kotak pensel berzip (pencil case)',
+  },
   'y1c-8': { src: '/src/assets/images/words/y1c-8.jpg', alt: 'Ilustrasi 3D Pixar pengasah pensel biru' },
 
   // Tahun 1: Pet Show & Colours
@@ -75,8 +140,18 @@ export const WORD_PIXAR_ART: Record<string, PixarAsset> = {
   'y1p-3': { src: '/src/assets/images/words/y1p-3.jpg', alt: 'Ilustrasi 3D Pixar labah-labah kecil mesra bermata besar' },
   'y1p-4': { src: '/src/assets/images/words/y1p-4.jpg', alt: 'Ilustrasi 3D Pixar anak itik kuning berbulu lembut' },
   'y1p-5': { src: '/src/assets/images/words/y1p-5.jpg', alt: 'Ilustrasi 3D Pixar cicak hijau comel tersenyum' },
-  'y1p-6': { src: '/src/assets/images/words/y1p-6.jpg', alt: 'Ilustrasi 3D Pixar anak gajah kelabu bertelinga besar' },
-  'y1p-7': { src: '/src/assets/images/words/y1p-7.jpg', alt: 'Ilustrasi 3D Pixar arnab putih bertelinga labuh' },
+  'y1p-6': {
+    src: fluent3dUrl('Elephant'),
+    fallbackSrc: '/src/assets/images/words/y1p-6.jpg',
+    fallbackSvgKey: 'elephant',
+    alt: 'Ilustrasi 3D Fluent gajah kelabu (elephant)',
+  },
+  'y1p-7': {
+    src: fluent3dUrl('Rabbit face'),
+    fallbackSrc: '/src/assets/images/words/y1p-7.jpg',
+    fallbackSvgKey: 'rabbit',
+    alt: 'Ilustrasi 3D Fluent arnab comel (rabbit)',
+  },
   'y1p-8': { src: '/src/assets/images/words/y1p-8.jpg', alt: 'Ilustrasi 3D Pixar kura-kura hijau bercengkerang corak' },
 
   // Tahun 2: Free Time & Weekdays
@@ -180,24 +255,131 @@ export const WORD_PIXAR_ART: Record<string, PixarAsset> = {
   'y6i-8': { src: '/src/assets/images/words/y6i-8.jpg', alt: 'Ilustrasi 3D Pixar bumi lestari dikelilingi daun hijau dan turbin angin' },
 };
 
-const EXACT_WORD_TERM_MAP: Record<string, PixarAsset> = {
+const fluentAsset = (
+  folderName: string,
+  word: string,
+  fallbackSvgKey: string,
+  fallbackSrc?: string
+): PixarAsset => ({
+  src: fluent3dUrl(folderName),
+  fallbackSvgKey,
+  fallbackSrc,
+  alt: `Ilustrasi 3D Fluent untuk ${word}`,
+});
+
+export const EXACT_WORD_TERM_MAP: Record<string, PixarAsset> = {
+  // === 10 Unit (60 perkataan) daripada kod rujukan Padan Kata Fluent 3D ===
+  // 1. At School & Classroom
+  chair: fluentAsset('Chair', 'chair', 'chair', '/src/assets/images/words/y1c-6.jpg'),
+  desk: {
+    src: '',
+    svgKey: 'desk',
+    fallbackSrc: '/src/assets/images/words/y1c-5.jpg',
+    alt: 'Ilustrasi 3D meja murid (desk)',
+  },
+  rubber: {
+    src: '',
+    svgKey: 'rubber',
+    fallbackSrc: '/src/assets/images/words/y1c-2.jpg',
+    alt: 'Ilustrasi 3D pemadam (rubber)',
+  },
+  eraser: {
+    src: '',
+    svgKey: 'rubber',
+    fallbackSrc: '/src/assets/images/words/y1c-2.jpg',
+    alt: 'Ilustrasi 3D pemadam (eraser)',
+  },
+  ruler: fluentAsset('Straight ruler', 'ruler', 'ruler', '/src/assets/images/words/y1c-3.jpg'),
+  notebook: fluentAsset('Notebook', 'notebook', 'notebook', '/src/assets/images/words/y1c-4.jpg'),
+  'pencil case': fluentAsset('Clutch bag', 'pencil case', 'pencilcase', '/src/assets/images/words/y1c-7.jpg'),
+
+  // 2. Animals
+  cat: fluentAsset('Cat face', 'cat', 'cat', '/src/assets/images/words/y1p-1.jpg'),
+  dog: fluentAsset('Dog face', 'dog', 'dog'),
+  bird: fluentAsset('Bird', 'bird', 'bird'),
+  fish: fluentAsset('Fish', 'fish', 'fish'),
+  rabbit: fluentAsset('Rabbit face', 'rabbit', 'rabbit', '/src/assets/images/words/y1p-7.jpg'),
+  elephant: fluentAsset('Elephant', 'elephant', 'elephant', '/src/assets/images/words/y1p-6.jpg'),
+
+  // 3. Fruits
+  apple: fluentAsset('Red apple', 'apple', 'apple'),
+  banana: fluentAsset('Banana', 'banana', 'banana'),
+  orange: fluentAsset('Tangerine', 'orange', 'orange'),
+  grapes: fluentAsset('Grapes', 'grapes', 'grapes'),
+  watermelon: fluentAsset('Watermelon', 'watermelon', 'watermelon'),
+  mango: fluentAsset('Mango', 'mango', 'mango'),
+
+  // 4. My Body
+  eye: fluentAsset('Eye', 'eye', 'eye'),
+  nose: fluentAsset('Nose', 'nose', 'nose'),
+  ear: fluentAsset('Ear', 'ear', 'ear'),
+  mouth: fluentAsset('Mouth', 'mouth', 'mouth'),
+  hand: fluentAsset('Raised hand', 'hand', 'hand'),
+  foot: fluentAsset('Foot', 'foot', 'foot'),
+
+  // 5. My Family
+  mother: fluentAsset('Woman', 'mother', 'mother'),
+  father: fluentAsset('Man', 'father', 'father'),
+  sister: fluentAsset('Girl', 'sister', 'sister'),
+  brother: fluentAsset('Boy', 'brother', 'brother'),
+  grandmother: fluentAsset('Old woman', 'grandmother', 'grandmother'),
+  grandfather: fluentAsset('Old man', 'grandfather', 'grandfather'),
+
+  // 6. Food & Drinks
+  bread: fluentAsset('Bread', 'bread', 'bread'),
+  milk: fluentAsset('Glass of milk', 'milk', 'milk'),
+  egg: fluentAsset('Cooking', 'egg', 'egg'),
+  rice: fluentAsset('Cooked rice', 'rice', 'rice'),
+  cake: fluentAsset('Shortcake', 'cake', 'cake'),
+  water: fluentAsset('Droplet', 'water', 'water'),
+
+  // 7. Toys
+  ball: fluentAsset('Soccer ball', 'ball', 'ball'),
+  'teddy bear': fluentAsset('Teddy bear', 'teddy bear', 'teddybear'),
+  doll: fluentAsset('Nesting dolls', 'doll', 'doll'),
+  kite: fluentAsset('Kite', 'kite', 'kite'),
+  robot: fluentAsset('Robot', 'robot', 'robot'),
+  'toy car': fluentAsset('Racing car', 'toy car', 'toycar'),
+
+  // 8. Shapes
+  circle: fluentAsset('Red circle', 'circle', 'circle'),
+  square: fluentAsset('Blue square', 'square', 'square'),
+  triangle: fluentAsset('Red triangle pointed up', 'triangle', 'triangle'),
+  star: fluentAsset('Star', 'star', 'star'),
+  heart: fluentAsset('Red heart', 'heart', 'heart'),
+  rectangle: {
+    src: '',
+    svgKey: 'rectangle',
+    alt: 'Ilustrasi 3D segi empat tepat (rectangle)',
+  },
+
+  // 9. Clothes
+  shirt: fluentAsset('T-shirt', 'shirt', 'shirt'),
+  hat: fluentAsset('Billed cap', 'hat', 'hat'),
+  cap: fluentAsset('Billed cap', 'hat', 'hat'),
+  shoes: fluentAsset('Running shoe', 'shoes', 'shoes'),
+  socks: fluentAsset('Socks', 'socks', 'socks'),
+  dress: fluentAsset('Dress', 'dress', 'dress'),
+  trousers: fluentAsset('Jeans', 'trousers', 'trousers'),
+
+  // 10. Transport
+  car: fluentAsset('Automobile', 'car', 'car'),
+  bus: fluentAsset('Bus', 'bus', 'bus'),
+  bicycle: fluentAsset('Bicycle', 'bicycle', 'bicycle'),
+  bike: fluentAsset('Bicycle', 'bike', 'bicycle'),
+  train: fluentAsset('Locomotive', 'train', 'train'),
+  boat: fluentAsset('Sailboat', 'boat', 'boat'),
+  aeroplane: fluentAsset('Airplane', 'aeroplane', 'aeroplane'),
+  plane: fluentAsset('Airplane', 'plane', 'aeroplane'),
+
+  // === Perkataan DSKP lain ke ilustrasi 3D Pixar tempatan ===
   pencil: WORD_PIXAR_ART['y1c-1'],
-  rubber: WORD_PIXAR_ART['y1c-2'],
-  eraser: WORD_PIXAR_ART['y1c-2'],
-  ruler: WORD_PIXAR_ART['y1c-3'],
-  notebook: WORD_PIXAR_ART['y1c-4'],
-  desk: WORD_PIXAR_ART['y1c-5'],
-  chair: WORD_PIXAR_ART['y1c-6'],
-  'pencil case': WORD_PIXAR_ART['y1c-7'],
   sharpener: WORD_PIXAR_ART['y1c-8'],
   kitten: WORD_PIXAR_ART['y1p-1'],
-  cat: WORD_PIXAR_ART['y1p-1'],
   frog: WORD_PIXAR_ART['y1p-2'],
   spider: WORD_PIXAR_ART['y1p-3'],
   duck: WORD_PIXAR_ART['y1p-4'],
   lizard: WORD_PIXAR_ART['y1p-5'],
-  elephant: WORD_PIXAR_ART['y1p-6'],
-  rabbit: WORD_PIXAR_ART['y1p-7'],
   tortoise: WORD_PIXAR_ART['y1p-8'],
   monday: WORD_PIXAR_ART['y2f-1'],
   wednesday: WORD_PIXAR_ART['y2f-2'],
@@ -251,7 +433,6 @@ const EXACT_WORD_TERM_MAP: Record<string, PixarAsset> = {
   skyscraper: WORD_PIXAR_ART['y5t-2'],
   library: WORD_PIXAR_ART['y5t-3'],
   bridge: WORD_PIXAR_ART['y5t-4'],
-  square: WORD_PIXAR_ART['y5t-5'],
   crowded: WORD_PIXAR_ART['y5t-6'],
   station: WORD_PIXAR_ART['y5t-7'],
   harbour: WORD_PIXAR_ART['y5t-8'],
@@ -402,18 +583,18 @@ export function getDeckPixarArtwork(
 }
 
 export function getWordPixarArtwork(word: VocabWord, deck: Deck): PixarAsset {
-  // 1. Dedicated per-word 3D Pixar JPEG (all 96 core DSKP words)
+  // 1. Dedicated per-word artwork (including Fluent 3D / bespoke SVGs for core DSKP words)
   if (WORD_PIXAR_ART[word.id]) {
     return WORD_PIXAR_ART[word.id];
   }
 
-  // 2. Exact term match to existing 3D Pixar JPEGs (e.g. pencil, frog, kitchen, robot)
+  // 2. Exact term match to Fluent 3D animations / bespoke SVGs / 3D Pixar JPEGs
   const normalizedTerm = word.word.trim().toLowerCase();
   if (EXACT_WORD_TERM_MAP[normalizedTerm]) {
     return EXACT_WORD_TERM_MAP[normalizedTerm];
   }
 
-  // 3. Bespoke 3D-shaded SVG scene from our 135+ scene library
+  // 3. Bespoke 3D-shaded SVG scene from our scene library
   const wordKey = resolveSvgSceneKey(word.word);
   if (wordKey !== '_orb') {
     return {
