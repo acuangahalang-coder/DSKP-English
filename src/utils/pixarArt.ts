@@ -56,6 +56,229 @@ export const PIXAR_MASCOTS = {
   },
 } as const;
 
+export const WORD_PIXAR_ART: Record<string, PixarAsset> = {
+  // Tahun 1: At School & Classroom
+  'y1c-1': { src: '/src/assets/images/words/y1c-1.jpg', alt: 'Ilustrasi 3D Pixar pensel kayu kuning' },
+  'y1c-2': { src: '/src/assets/images/words/y1c-2.jpg', alt: 'Ilustrasi 3D Pixar pemadam getah pastel' },
+  'y1c-3': { src: '/src/assets/images/words/y1c-3.jpg', alt: 'Ilustrasi 3D Pixar pembaris kayu berwarna-warni' },
+  'y1c-4': { src: '/src/assets/images/words/y1c-4.jpg', alt: 'Ilustrasi 3D Pixar buku nota berlingkar pastel' },
+  'y1c-5': { src: '/src/assets/images/words/y1c-5.jpg', alt: 'Ilustrasi 3D Pixar meja kayu murid' },
+  'y1c-6': { src: '/src/assets/images/words/y1c-6.jpg', alt: 'Ilustrasi 3D Pixar kerusi bilik darjah biru' },
+  'y1c-7': { src: '/src/assets/images/words/y1c-7.jpg', alt: 'Ilustrasi 3D Pixar kotak pensel berzip ungu dan firus' },
+  'y1c-8': { src: '/src/assets/images/words/y1c-8.jpg', alt: 'Ilustrasi 3D Pixar pengasah pensel biru' },
+
+  // Tahun 1: Pet Show & Colours
+  'y1p-1': { src: '/src/assets/images/words/y1p-1.jpg', alt: 'Ilustrasi 3D Pixar anak kucing oren comel' },
+  'y1p-2': { src: '/src/assets/images/words/y1p-2.jpg', alt: 'Ilustrasi 3D Pixar katak hijau ceria' },
+  'y1p-3': { src: '/src/assets/images/words/y1p-3.jpg', alt: 'Ilustrasi 3D Pixar labah-labah kecil mesra bermata besar' },
+  'y1p-4': { src: '/src/assets/images/words/y1p-4.jpg', alt: 'Ilustrasi 3D Pixar anak itik kuning berbulu lembut' },
+  'y1p-5': { src: '/src/assets/images/words/y1p-5.jpg', alt: 'Ilustrasi 3D Pixar cicak hijau comel tersenyum' },
+  'y1p-6': { src: '/src/assets/images/words/y1p-6.jpg', alt: 'Ilustrasi 3D Pixar anak gajah kelabu bertelinga besar' },
+  'y1p-7': { src: '/src/assets/images/words/y1p-7.jpg', alt: 'Ilustrasi 3D Pixar arnab putih bertelinga labuh' },
+  'y1p-8': { src: '/src/assets/images/words/y1p-8.jpg', alt: 'Ilustrasi 3D Pixar kura-kura hijau bercengkerang corak' },
+
+  // Tahun 2: Free Time & Weekdays
+  'y2f-1': { src: '/src/assets/images/words/y2f-1.jpg', alt: 'Ilustrasi 3D Pixar kalendar pagi hari Isnin bersama matahari' },
+  'y2f-2': { src: '/src/assets/images/words/y2f-2.jpg', alt: 'Ilustrasi 3D Pixar raket dan bulu tangkis aktiviti petang Rabu' },
+  'y2f-3': { src: '/src/assets/images/words/y2f-3.jpg', alt: 'Ilustrasi 3D Pixar himpunan buku cerita bacaan hari Jumaat' },
+  'y2f-4': { src: '/src/assets/images/words/y2f-4.jpg', alt: 'Ilustrasi 3D Pixar kanak-kanak berenang dengan gogal biru' },
+  'y2f-5': { src: '/src/assets/images/words/y2f-5.jpg', alt: 'Ilustrasi 3D Pixar kanak-kanak berbasikal merah memakai topi keledar' },
+  'y2f-6': { src: '/src/assets/images/words/y2f-6.jpg', alt: 'Ilustrasi 3D Pixar palet warna kayu dan berus lukisan' },
+  'y2f-7': { src: '/src/assets/images/words/y2f-7.jpg', alt: 'Ilustrasi 3D Pixar piano besar hitam berkilat bersama bangku' },
+  'y2f-8': { src: '/src/assets/images/words/y2f-8.jpg', alt: 'Ilustrasi 3D Pixar keluarga melawat datuk dan nenek pada hujung minggu' },
+
+  // Tahun 2: The Old House & Rooms
+  'y2h-1': { src: '/src/assets/images/words/y2h-1.jpg', alt: 'Ilustrasi 3D Pixar ruang dapur rumah yang kemas dan hangat' },
+  'y2h-2': { src: '/src/assets/images/words/y2h-2.jpg', alt: 'Ilustrasi 3D Pixar bilik tidur dengan katil ungu selesa' },
+  'y2h-3': { src: '/src/assets/images/words/y2h-3.jpg', alt: 'Ilustrasi 3D Pixar bilik mandi dengan tab mandi dan singki' },
+  'y2h-4': { src: '/src/assets/images/words/y2h-4.jpg', alt: 'Ilustrasi 3D Pixar ruang tamu dengan sofa biru dan lampu' },
+  'y2h-5': { src: '/src/assets/images/words/y2h-5.jpg', alt: 'Ilustrasi 3D Pixar tangga kayu dua tingkat di dalam rumah' },
+  'y2h-6': { src: '/src/assets/images/words/y2h-6.jpg', alt: 'Ilustrasi 3D Pixar almari kayu terbuka berisi pinggan dan cawan' },
+  'y2h-7': { src: '/src/assets/images/words/y2h-7.jpg', alt: 'Ilustrasi 3D Pixar bilik bawah tanah batu bersama kotak simpanan' },
+  'y2h-8': { src: '/src/assets/images/words/y2h-8.jpg', alt: 'Ilustrasi 3D Pixar taman rumah penuh bunga mawar merah jambu dan penyiram' },
+
+  // Tahun 3: Every Day & Routines
+  'y3e-1': { src: '/src/assets/images/words/y3e-1.jpg', alt: 'Ilustrasi 3D Pixar kanak-kanak bangun tidur dan menggeliat di tepi katil' },
+  'y3e-2': { src: '/src/assets/images/words/y3e-2.jpg', alt: 'Ilustrasi 3D Pixar kanak-kanak memberus gigi bersama ubat gigi' },
+  'y3e-3': { src: '/src/assets/images/words/y3e-3.jpg', alt: 'Ilustrasi 3D Pixar sepinggan nasi lemak sebagai sarapan pagi' },
+  'y3e-4': { src: '/src/assets/images/words/y3e-4.jpg', alt: 'Ilustrasi 3D Pixar anggota bomba bertopi merah memegang hos air' },
+  'y3e-5': { src: '/src/assets/images/words/y3e-5.jpg', alt: 'Ilustrasi 3D Pixar doktor gigi mesra memegang berus gigi dan model gigi' },
+  'y3e-6': { src: '/src/assets/images/words/y3e-6.jpg', alt: 'Ilustrasi 3D Pixar penyelamat pantai membawa pelampung oren' },
+  'y3e-7': { src: '/src/assets/images/words/y3e-7.jpg', alt: 'Ilustrasi 3D Pixar meja belajar dengan buku latihan dan lampu belajar' },
+  'y3e-8': { src: '/src/assets/images/words/y3e-8.jpg', alt: 'Ilustrasi 3D Pixar pakaian seragam sekolah kemas di penyangkut baju' },
+
+  // Tahun 3: Year In, Year Out
+  'y3s-1': { src: '/src/assets/images/words/y3s-1.jpg', alt: 'Ilustrasi 3D Pixar pokok bunga sakura mekar pada musim bunga' },
+  'y3s-2': { src: '/src/assets/images/words/y3s-2.jpg', alt: 'Ilustrasi 3D Pixar payung pantai, aiskrim dan cermin mata musim panas' },
+  'y3s-3': { src: '/src/assets/images/words/y3s-3.jpg', alt: 'Ilustrasi 3D Pixar pokok daun jingga gugur pada musim luruh' },
+  'y3s-4': { src: '/src/assets/images/words/y3s-4.jpg', alt: 'Ilustrasi 3D Pixar orang salji berskaf merah dikelilingi salji musim sejuk' },
+  'y3s-5': { src: '/src/assets/images/words/y3s-5.jpg', alt: 'Ilustrasi 3D Pixar wau tradisional terbang tinggi ketika cuaca berangin' },
+  'y3s-6': { src: '/src/assets/images/words/y3s-6.jpg', alt: 'Ilustrasi 3D Pixar awan mendung melindungi matahari tersenyum' },
+  'y3s-7': { src: '/src/assets/images/words/y3s-7.jpg', alt: 'Ilustrasi 3D Pixar awan ribut petir dengan kilat kuning dan hujan' },
+  'y3s-8': { src: '/src/assets/images/words/y3s-8.jpg', alt: 'Ilustrasi 3D Pixar cahaya matahari terik menyinari padang bunga hijau' },
+
+  // Tahun 4: Eating Right & Healthy
+  'y4e-1': { src: '/src/assets/images/words/y4e-1.jpg', alt: 'Ilustrasi 3D Pixar telur dadar keju keemasan di atas pinggan putih' },
+  'y4e-2': { src: '/src/assets/images/words/y4e-2.jpg', alt: 'Ilustrasi 3D Pixar timun hijau segar bersama hirisan bulat' },
+  'y4e-3': { src: '/src/assets/images/words/y4e-3.jpg', alt: 'Ilustrasi 3D Pixar buah nanas kuning ranum berdaun hijau' },
+  'y4e-4': { src: '/src/assets/images/words/y4e-4.jpg', alt: 'Ilustrasi 3D Pixar kotak minuman susu biru muda berstraw' },
+  'y4e-5': { src: '/src/assets/images/words/y4e-5.jpg', alt: 'Ilustrasi 3D Pixar balang kaca berisi madu keemasan' },
+  'y4e-6': { src: '/src/assets/images/words/y4e-6.jpg', alt: 'Ilustrasi 3D Pixar susunan biskut mentega di atas piring kecil' },
+  'y4e-7': { src: '/src/assets/images/words/y4e-7.jpg', alt: 'Ilustrasi 3D Pixar semangkuk makanan berkhasiat brokoli, beri dan epal' },
+  'y4e-8': { src: '/src/assets/images/words/y4e-8.jpg', alt: 'Ilustrasi 3D Pixar pencuci mulut tembikai dan puding buah manis' },
+
+  // Tahun 4: Amazing Animals
+  'y4a-1': { src: '/src/assets/images/words/y4a-1.jpg', alt: 'Ilustrasi 3D Pixar dinosaur hijau ceria di atas rumput' },
+  'y4a-2': { src: '/src/assets/images/words/y4a-2.jpg', alt: 'Ilustrasi 3D Pixar badak air besar di sebelah batu berat' },
+  'y4a-3': { src: '/src/assets/images/words/y4a-3.jpg', alt: 'Ilustrasi 3D Pixar buaya air masin yang berbahaya di paya' },
+  'y4a-4': { src: '/src/assets/images/words/y4a-4.jpg', alt: 'Ilustrasi 3D Pixar ikan lumba-lumba pintar melompat di lautan' },
+  'y4a-5': { src: '/src/assets/images/words/y4a-5.jpg', alt: 'Ilustrasi 3D Pixar kuku tajam helang mencengkam dahan pokok' },
+  'y4a-6': { src: '/src/assets/images/words/y4a-6.jpg', alt: 'Ilustrasi 3D Pixar bulu pelepah burung merak biru kehijauan' },
+  'y4a-7': { src: '/src/assets/images/words/y4a-7.jpg', alt: 'Ilustrasi 3D Pixar rangka fosil haiwan pupus di muzium' },
+  'y4a-8': { src: '/src/assets/images/words/y4a-8.jpg', alt: 'Ilustrasi 3D Pixar orang utan di dalam habitat hutan hujan tropika' },
+
+  // Tahun 5: Towns & Cities
+  'y5t-1': { src: '/src/assets/images/words/y5t-1.jpg', alt: 'Ilustrasi 3D Pixar tugu peringatan gangsa di atas tapak batu' },
+  'y5t-2': { src: '/src/assets/images/words/y5t-2.jpg', alt: 'Ilustrasi 3D Pixar bangunan pencakar langit berkembar moden' },
+  'y5t-3': { src: '/src/assets/images/words/y5t-3.jpg', alt: 'Ilustrasi 3D Pixar bangunan perpustakaan awam bermodel buku terbuka' },
+  'y5t-4': { src: '/src/assets/images/words/y5t-4.jpg', alt: 'Ilustrasi 3D Pixar jambatan gantung panjang merentasi laut biru' },
+  'y5t-5': { src: '/src/assets/images/words/y5t-5.jpg', alt: 'Ilustrasi 3D Pixar dataran bandar indah bersama air pancut' },
+  'y5t-6': { src: '/src/assets/images/words/y5t-6.jpg', alt: 'Ilustrasi 3D Pixar pasar malam bandar yang meriah dan sesak pengunjung' },
+  'y5t-7': { src: '/src/assets/images/words/y5t-7.jpg', alt: 'Ilustrasi 3D Pixar stesen pengangkutan moden bersama kereta api laju' },
+  'y5t-8': { src: '/src/assets/images/words/y5t-8.jpg', alt: 'Ilustrasi 3D Pixar pelabuhan dengan bot nelayan dan rumah api' },
+
+  // Tahun 5: Wild Life & Conservation
+  'y5w-1': { src: '/src/assets/images/words/y5w-1.jpg', alt: 'Ilustrasi 3D Pixar harimau Malaya spesis terancam di atas batu hutan' },
+  'y5w-2': { src: '/src/assets/images/words/y5w-2.jpg', alt: 'Ilustrasi 3D Pixar unta menyesuaikan diri berjalan di gurun pasir panas' },
+  'y5w-3': { src: '/src/assets/images/words/y5w-3.jpg', alt: 'Ilustrasi 3D Pixar beruang kutub bertahan hidup di atas bongkah ais' },
+  'y5w-4': { src: '/src/assets/images/words/y5w-4.jpg', alt: 'Ilustrasi 3D Pixar makhluk tenuk Malaya berjalan di rimba hijau' },
+  'y5w-5': { src: '/src/assets/images/words/y5w-5.jpg', alt: 'Ilustrasi 3D Pixar pencemaran plastik laut dan asap kilang' },
+  'y5w-6': { src: '/src/assets/images/words/y5w-6.jpg', alt: 'Ilustrasi 3D Pixar perisai hijau berkilau melindungi pokok hutan' },
+  'y5w-7': { src: '/src/assets/images/words/y5w-7.jpg', alt: 'Ilustrasi 3D Pixar burung hantu pemangsa waktu malam terbang senyap' },
+  'y5w-8': { src: '/src/assets/images/words/y5w-8.jpg', alt: 'Ilustrasi 3D Pixar pusat perlindungan hidupan liar dengan bayi orang utan' },
+
+  // Tahun 6: Life-Saving Emergencies
+  'y6e-1': { src: '/src/assets/images/words/y6e-1.jpg', alt: 'Ilustrasi 3D Pixar lampu siren kecemasan merah menyala terang' },
+  'y6e-2': { src: '/src/assets/images/words/y6e-2.jpg', alt: 'Ilustrasi 3D Pixar van ambulans perubatan putih dan merah' },
+  'y6e-3': { src: '/src/assets/images/words/y6e-3.jpg', alt: 'Ilustrasi 3D Pixar anggota penyelamat membaling pelampung dari bot' },
+  'y6e-4': { src: '/src/assets/images/words/y6e-4.jpg', alt: 'Ilustrasi 3D Pixar petugas paramedik beruniform firus membawa beg ubat' },
+  'y6e-5': { src: '/src/assets/images/words/y6e-5.jpg', alt: 'Ilustrasi 3D Pixar alat penggera asap siling berkelip merah' },
+  'y6e-6': { src: '/src/assets/images/words/y6e-6.jpg', alt: 'Ilustrasi 3D Pixar murid berbaris teratur berpindah keluar ke tempat selamat' },
+  'y6e-7': { src: '/src/assets/images/words/y6e-7.jpg', alt: 'Ilustrasi 3D Pixar peti pertolongan cemas lengkap dengan pembalut luka' },
+  'y6e-8': { src: '/src/assets/images/words/y6e-8.jpg', alt: 'Ilustrasi 3D Pixar dewan tempat berlindung yang hangat ketika hujan lebat' },
+
+  // Tahun 6: Cool Inventions & Tech
+  'y6i-1': { src: '/src/assets/images/words/y6i-1.jpg', alt: 'Ilustrasi 3D Pixar tanglung suria ciptaan baharu bercahaya lembut' },
+  'y6i-2': { src: '/src/assets/images/words/y6i-2.jpg', alt: 'Ilustrasi 3D Pixar model percubaan robot sains beroda comel' },
+  'y6i-3': { src: '/src/assets/images/words/y6i-3.jpg', alt: 'Ilustrasi 3D Pixar panel suria menjana tenaga elektrik bercahaya kilat' },
+  'y6i-4': { src: '/src/assets/images/words/y6i-4.jpg', alt: 'Ilustrasi 3D Pixar peranti pintar mudah alih berwarna moden' },
+  'y6i-5': { src: '/src/assets/images/words/y6i-5.jpg', alt: 'Ilustrasi 3D Pixar kelalang sains dan tabung uji kaji berbuih' },
+  'y6i-6': { src: '/src/assets/images/words/y6i-6.jpg', alt: 'Ilustrasi 3D Pixar mentol cekap tenaga berdaun hijau bersinar terang' },
+  'y6i-7': { src: '/src/assets/images/words/y6i-7.jpg', alt: 'Ilustrasi 3D Pixar jurutera bertopi keselamatan kuning memegang pelan' },
+  'y6i-8': { src: '/src/assets/images/words/y6i-8.jpg', alt: 'Ilustrasi 3D Pixar bumi lestari dikelilingi daun hijau dan turbin angin' },
+};
+
+const EXACT_WORD_TERM_MAP: Record<string, PixarAsset> = {
+  pencil: WORD_PIXAR_ART['y1c-1'],
+  rubber: WORD_PIXAR_ART['y1c-2'],
+  eraser: WORD_PIXAR_ART['y1c-2'],
+  ruler: WORD_PIXAR_ART['y1c-3'],
+  notebook: WORD_PIXAR_ART['y1c-4'],
+  desk: WORD_PIXAR_ART['y1c-5'],
+  chair: WORD_PIXAR_ART['y1c-6'],
+  'pencil case': WORD_PIXAR_ART['y1c-7'],
+  sharpener: WORD_PIXAR_ART['y1c-8'],
+  kitten: WORD_PIXAR_ART['y1p-1'],
+  cat: WORD_PIXAR_ART['y1p-1'],
+  frog: WORD_PIXAR_ART['y1p-2'],
+  spider: WORD_PIXAR_ART['y1p-3'],
+  duck: WORD_PIXAR_ART['y1p-4'],
+  lizard: WORD_PIXAR_ART['y1p-5'],
+  elephant: WORD_PIXAR_ART['y1p-6'],
+  rabbit: WORD_PIXAR_ART['y1p-7'],
+  tortoise: WORD_PIXAR_ART['y1p-8'],
+  monday: WORD_PIXAR_ART['y2f-1'],
+  wednesday: WORD_PIXAR_ART['y2f-2'],
+  friday: WORD_PIXAR_ART['y2f-3'],
+  swimming: WORD_PIXAR_ART['y2f-4'],
+  cycling: WORD_PIXAR_ART['y2f-5'],
+  painting: WORD_PIXAR_ART['y2f-6'],
+  piano: WORD_PIXAR_ART['y2f-7'],
+  weekend: WORD_PIXAR_ART['y2f-8'],
+  kitchen: WORD_PIXAR_ART['y2h-1'],
+  bedroom: WORD_PIXAR_ART['y2h-2'],
+  bathroom: WORD_PIXAR_ART['y2h-3'],
+  'living room': WORD_PIXAR_ART['y2h-4'],
+  stairs: WORD_PIXAR_ART['y2h-5'],
+  cupboard: WORD_PIXAR_ART['y2h-6'],
+  cellar: WORD_PIXAR_ART['y2h-7'],
+  garden: WORD_PIXAR_ART['y2h-8'],
+  'get up': WORD_PIXAR_ART['y3e-1'],
+  brush: WORD_PIXAR_ART['y3e-2'],
+  breakfast: WORD_PIXAR_ART['y3e-3'],
+  firefighter: WORD_PIXAR_ART['y3e-4'],
+  dentist: WORD_PIXAR_ART['y3e-5'],
+  lifeguard: WORD_PIXAR_ART['y3e-6'],
+  homework: WORD_PIXAR_ART['y3e-7'],
+  uniform: WORD_PIXAR_ART['y3e-8'],
+  spring: WORD_PIXAR_ART['y3s-1'],
+  summer: WORD_PIXAR_ART['y3s-2'],
+  autumn: WORD_PIXAR_ART['y3s-3'],
+  winter: WORD_PIXAR_ART['y3s-4'],
+  windy: WORD_PIXAR_ART['y3s-5'],
+  cloudy: WORD_PIXAR_ART['y3s-6'],
+  thunderstorm: WORD_PIXAR_ART['y3s-7'],
+  sunshine: WORD_PIXAR_ART['y3s-8'],
+  omelette: WORD_PIXAR_ART['y4e-1'],
+  cucumber: WORD_PIXAR_ART['y4e-2'],
+  pineapple: WORD_PIXAR_ART['y4e-3'],
+  carton: WORD_PIXAR_ART['y4e-4'],
+  jar: WORD_PIXAR_ART['y4e-5'],
+  biscuit: WORD_PIXAR_ART['y4e-6'],
+  healthy: WORD_PIXAR_ART['y4e-7'],
+  dessert: WORD_PIXAR_ART['y4e-8'],
+  dinosaur: WORD_PIXAR_ART['y4a-1'],
+  heavy: WORD_PIXAR_ART['y4a-2'],
+  dangerous: WORD_PIXAR_ART['y4a-3'],
+  intelligent: WORD_PIXAR_ART['y4a-4'],
+  claws: WORD_PIXAR_ART['y4a-5'],
+  feathers: WORD_PIXAR_ART['y4a-6'],
+  extinct: WORD_PIXAR_ART['y4a-7'],
+  habitat: WORD_PIXAR_ART['y4a-8'],
+  monument: WORD_PIXAR_ART['y5t-1'],
+  skyscraper: WORD_PIXAR_ART['y5t-2'],
+  library: WORD_PIXAR_ART['y5t-3'],
+  bridge: WORD_PIXAR_ART['y5t-4'],
+  square: WORD_PIXAR_ART['y5t-5'],
+  crowded: WORD_PIXAR_ART['y5t-6'],
+  station: WORD_PIXAR_ART['y5t-7'],
+  harbour: WORD_PIXAR_ART['y5t-8'],
+  endangered: WORD_PIXAR_ART['y5w-1'],
+  adapt: WORD_PIXAR_ART['y5w-2'],
+  survive: WORD_PIXAR_ART['y5w-3'],
+  creature: WORD_PIXAR_ART['y5w-4'],
+  pollution: WORD_PIXAR_ART['y5w-5'],
+  protect: WORD_PIXAR_ART['y5w-6'],
+  predator: WORD_PIXAR_ART['y5w-7'],
+  sanctuary: WORD_PIXAR_ART['y5w-8'],
+  emergency: WORD_PIXAR_ART['y6e-1'],
+  ambulance: WORD_PIXAR_ART['y6e-2'],
+  rescue: WORD_PIXAR_ART['y6e-3'],
+  paramedic: WORD_PIXAR_ART['y6e-4'],
+  'smoke alarm': WORD_PIXAR_ART['y6e-5'],
+  evacuate: WORD_PIXAR_ART['y6e-6'],
+  'first aid': WORD_PIXAR_ART['y6e-7'],
+  shelter: WORD_PIXAR_ART['y6e-8'],
+  invention: WORD_PIXAR_ART['y6i-1'],
+  prototype: WORD_PIXAR_ART['y6i-2'],
+  electricity: WORD_PIXAR_ART['y6i-3'],
+  gadget: WORD_PIXAR_ART['y6i-4'],
+  experiment: WORD_PIXAR_ART['y6i-5'],
+  efficient: WORD_PIXAR_ART['y6i-6'],
+  engineer: WORD_PIXAR_ART['y6i-7'],
+  sustainable: WORD_PIXAR_ART['y6i-8'],
+};
+
 const DECK_ART_MAP: Record<string, PixarAsset> = {
   'y1-classroom': PIXAR_MASCOTS.lessonBoy,
   'y1-petshow': PIXAR_MASCOTS.pets,
@@ -91,32 +314,32 @@ export function getDeckPixarArtwork(deckId: string, year?: number): PixarAsset {
 }
 
 export function getWordPixarArtwork(word: VocabWord, deck: Deck): PixarAsset {
+  if (WORD_PIXAR_ART[word.id]) {
+    return WORD_PIXAR_ART[word.id];
+  }
+
+  const normalizedTerm = word.word.trim().toLowerCase();
+  if (EXACT_WORD_TERM_MAP[normalizedTerm]) {
+    return EXACT_WORD_TERM_MAP[normalizedTerm];
+  }
+
   const token = `${word.word} ${word.meaning} ${word.example ?? ''}`.toLowerCase();
 
-  if (/(kitten|cat|frog|spider|duck|lizard|elephant|rabbit|tortoise|dog|animal|dinosaur|tiger|creature|predator|claws|feathers|sanctuary|habitat)/.test(token)) {
-    return PIXAR_MASCOTS.pets;
+  for (const [key, asset] of Object.entries(EXACT_WORD_TERM_MAP)) {
+    if (key.length >= 4 && token.includes(key)) {
+      return asset;
+    }
   }
-  if (/(omelette|cucumber|pineapple|carton|jar|biscuit|healthy|dessert|breakfast|milk|honey|apple|food)/.test(token)) {
-    return PIXAR_MASCOTS.healthyFood;
-  }
-  if (/(kitchen|bedroom|bathroom|living room|stairs|cupboard|cellar|garden|house|home)/.test(token)) {
-    return PIXAR_MASCOTS.house;
-  }
-  if (/(spring|summer|autumn|winter|windy|cloudy|thunderstorm|sunshine|sunny|rainy)/.test(token)) {
-    return PIXAR_MASCOTS.seasons;
-  }
-  if (/(swimming|cycling|painting|piano|weekend|park|play|badminton)/.test(token)) {
-    return PIXAR_MASCOTS.hobbies;
-  }
-  if (/(monument|skyscraper|library|bridge|square|station|harbour|train|city|town)/.test(token)) {
-    return PIXAR_MASCOTS.cityWildlife;
-  }
-  if (/(invention|prototype|electricity|gadget|experiment|robot|solar|vr|computer)/.test(token)) {
-    return PIXAR_MASCOTS.games;
-  }
-  if (/(pencil|rubber|ruler|notebook|desk|chair|sharpener|homework|school|book|uniform)/.test(token)) {
-    return PIXAR_MASCOTS.lessonBoy;
-  }
+
+  if (/(book|read|story)/.test(token)) return WORD_PIXAR_ART['y2f-3'];
+  if (/(school|study|pen|write)/.test(token)) return WORD_PIXAR_ART['y1c-1'];
+  if (/(animal|pet|zoo|bird|fish)/.test(token)) return PIXAR_MASCOTS.pets;
+  if (/(food|eat|fruit|drink|milk|lunch|dinner)/.test(token)) return PIXAR_MASCOTS.healthyFood;
+  if (/(home|house|room|door|bed|table)/.test(token)) return PIXAR_MASCOTS.house;
+  if (/(sun|rain|cloud|snow|weather|hot|cold)/.test(token)) return PIXAR_MASCOTS.seasons;
+  if (/(sport|play|music|run|bike|art)/.test(token)) return PIXAR_MASCOTS.hobbies;
+  if (/(city|town|road|car|bus|shop)/.test(token)) return PIXAR_MASCOTS.cityWildlife;
+  if (/(science|tech|robot|solar|space)/.test(token)) return PIXAR_MASCOTS.games;
 
   return getDeckPixarArtwork(deck.id, deck.year);
 }

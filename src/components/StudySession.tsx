@@ -19,7 +19,7 @@ import {
 } from '../utils/studyEngine';
 import { PIXAR_MASCOTS, getWordPixarArtwork } from '../utils/pixarArt';
 import { hushSpeech, playToneFeedback, speakEnglishWord } from '../utils/storage';
-import { PixarIllustration } from './MascotArt';
+import { PixarIllustration, WordStageShowcase } from './MascotArt';
 import { ProgressRing } from './ProgressRing';
 
 interface StudySessionProps {
@@ -419,22 +419,34 @@ export function StudySession({
               Perubahan Penguasaan Kata
             </h2>
             <div className="max-h-[240px] space-y-1.5 overflow-y-auto pr-1">
-              {summaryData.deltas.map((d) => (
-                <div
-                  key={d.wordId}
-                  className="flex items-center gap-3 rounded-2xl bg-[var(--s2)] px-3.5 py-2 text-[12.5px] font-bold"
-                >
-                  <span className="text-[var(--ink)]">{d.word}</span>
-                  <span className="text-[var(--mu)]">— {d.meaning}</span>
-                  <span
-                    className={`tabular-nums ml-auto ${
-                      d.delta >= 0 ? 'text-[var(--gd)]' : 'text-[var(--rd)]'
-                    }`}
+              {summaryData.deltas.map((d) => {
+                const matchedWord = deck.words.find((w) => w.id === d.wordId);
+                const wordArt = matchedWord ? getWordPixarArtwork(matchedWord, deck) : null;
+                return (
+                  <div
+                    key={d.wordId}
+                    className="flex items-center gap-3 rounded-2xl bg-[var(--s2)] px-3.5 py-2 text-[12.5px] font-bold"
                   >
-                    {d.delta >= 0 ? `+${d.delta}%` : `${d.delta}%`} ({d.after}%)
-                  </span>
-                </div>
-              ))}
+                    {wordArt && (
+                      <PixarIllustration
+                        src={wordArt.src}
+                        alt={wordArt.alt}
+                        fallbackEmoji={deck.icon}
+                        className="h-8 w-8 shrink-0 rounded-xl border border-[var(--ln)]"
+                      />
+                    )}
+                    <span className="text-[var(--ink)]">{d.word}</span>
+                    <span className="truncate text-[var(--mu)]">— {d.meaning}</span>
+                    <span
+                      className={`tabular-nums ml-auto shrink-0 ${
+                        d.delta >= 0 ? 'text-[var(--gd)]' : 'text-[var(--rd)]'
+                      }`}
+                    >
+                      {d.delta >= 0 ? `+${d.delta}%` : `${d.delta}%`} ({d.after}%)
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -507,9 +519,16 @@ export function StudySession({
 
       {/* Study Body */}
       <main className="mx-auto flex w-full max-w-[820px] flex-1 flex-col justify-center px-4 py-6">
-        {/* 1. FLASHCARD / IMBASAN MODE WITH 3D DISNEY PIXAR ILLUSTRATIONS */}
+        {/* 1. FLASHCARD / IMBASAN MODE WITH CIRCULAR 3D PIXAR STAGE */}
         {mode === 'flashcard' && currentWord && currentWordArt && (
-          <div className="mx-auto w-full max-w-[520px]">
+          <div className="mx-auto w-full max-w-[480px]">
+            <WordStageShowcase
+              src={currentWordArt.src}
+              alt={currentWordArt.alt}
+              fallbackEmoji={deck.icon}
+              size="lg"
+            />
+
             <div className="flashcard-scene">
               <div
                 role="button"
@@ -523,85 +542,63 @@ export function StudySession({
                     ? `Maksud: ${currentWord.meaning}. Klik untuk pusing ke hadapan.`
                     : `Perkataan: ${currentWord.word}. Klik untuk lihat maksud.`
                 }
-                className={`flashcard-card h-[416px] sm:h-[430px] w-full cursor-pointer ${
+                className={`flashcard-card h-[232px] sm:h-[246px] w-full cursor-pointer ${
                   isFlipped ? 'is-flipped' : ''
                 }`}
               >
-                {/* Front Face: 3D Pixar Illustration + Word + Instant Speak */}
-                <div className="flashcard-face flex flex-col items-center justify-between gap-2 rounded-[32px] bg-white p-5 sm:p-6 text-center shadow-[var(--sh2)]">
-                  <div className="relative w-full max-w-[290px] overflow-hidden rounded-[22px] border-2 border-[#EDE9FE] bg-[#F5F2FE] shadow-sm">
-                    <PixarIllustration
-                      src={currentWordArt.src}
-                      alt={currentWordArt.alt}
-                      fallbackEmoji={deck.icon}
-                      eager
-                      className="h-[164px] sm:h-[176px] w-full"
-                    />
-                  </div>
+                {/* Front Face: Word + Phonetic + Instant Speak */}
+                <div className="flashcard-face flex flex-col items-center justify-center gap-2 rounded-[30px] bg-white px-5 py-5 text-center shadow-[var(--sh2)]">
+                  <span className="text-[10px] font-extrabold tracking-[0.16em] text-[var(--fa)] uppercase">
+                    Bahasa Inggeris
+                  </span>
+                  <span className="font-display text-[32px] sm:text-[40px] font-extrabold leading-[1.08] text-[var(--ink)]">
+                    {currentWord.word}
+                  </span>
+                  {currentWord.phonetic && (
+                    <span className="text-[13.5px] font-semibold text-[var(--mu)]">
+                      {currentWord.phonetic}
+                    </span>
+                  )}
 
-                  <div className="flex flex-col items-center gap-1">
-                    <span className="text-[10.5px] font-extrabold tracking-[0.14em] text-[var(--fa)] uppercase">
-                      Bahasa Inggeris
-                    </span>
-                    <span className="font-display text-[30px] sm:text-[34px] font-extrabold leading-tight text-[var(--ink)]">
-                      {currentWord.word}
-                    </span>
-                    {currentWord.phonetic && (
-                      <span className="text-sm font-semibold text-[var(--mu)]">
-                        {currentWord.phonetic}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        triggerSpeak(currentWord.word);
-                      }}
-                      aria-label={`Dengar sebutan ${currentWord.word}`}
-                      className={`inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-xs font-extrabold transition-all active:scale-95 ${
-                        isSpeaking
-                          ? 'bg-[var(--vi)] text-white shadow-sm ring-2 ring-[var(--vi)]/35'
-                          : 'bg-[var(--ss)] text-[var(--sd)] hover:scale-105'
-                      }`}
-                    >
-                      <Volume2 className="h-4 w-4" aria-hidden="true" />
-                      <span>{isSpeaking ? 'Menyebut...' : 'Sebut'}</span>
-                    </button>
-                    <span className="text-[11px] font-bold text-[var(--fa)]">
-                      Klik kad atau tekan Ruang (Space) untuk pusing
-                    </span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      triggerSpeak(currentWord.word);
+                    }}
+                    aria-label={`Dengar sebutan ${currentWord.word}`}
+                    className={`mt-1 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold transition-all active:scale-95 ${
+                      isSpeaking
+                        ? 'bg-[var(--vi)] text-white shadow-sm ring-2 ring-[var(--vi)]/35'
+                        : 'bg-[var(--ss)] text-[var(--sd)] hover:scale-105'
+                    }`}
+                  >
+                    <Volume2 className="h-4 w-4" aria-hidden="true" />
+                    <span>{isSpeaking ? 'Menyebut...' : 'Sebut'}</span>
+                  </button>
+                  <span className="mt-0.5 text-[10.5px] font-bold text-[var(--fa)]">
+                    Klik kad atau tekan Ruang (Space) untuk pusing
+                  </span>
                 </div>
 
-                {/* Back Face: 3D Pixar Thumbnail + Malay Meaning + Example Sentence */}
+                {/* Back Face: Malay Meaning + Example Sentence */}
                 <div
-                  className="flashcard-face flashcard-back flex flex-col items-center justify-center gap-3 rounded-[32px] p-6 text-center text-white shadow-[var(--sh2)]"
+                  className="flashcard-face flashcard-back flex flex-col items-center justify-center gap-2 rounded-[30px] px-6 py-5 text-center text-white shadow-[var(--sh2)]"
                   style={{ background: 'linear-gradient(140deg, #9C8DF7, #7C6FF0 55%, #6353DA)' }}
                 >
-                  <PixarIllustration
-                    src={currentWordArt.src}
-                    alt={currentWordArt.alt}
-                    fallbackEmoji={deck.icon}
-                    eager
-                    className="h-[96px] w-[128px] rounded-[18px] border-2 border-white/40 shadow-md"
-                  />
-
-                  <span className="text-[10.5px] font-extrabold tracking-[0.14em] text-white/80 uppercase">
+                  <span className="text-[10px] font-extrabold tracking-[0.16em] text-white/75 uppercase">
                     Maksud Bahasa Melayu
                   </span>
-                  <span className="font-display text-[32px] sm:text-[34px] font-extrabold leading-tight">
+                  <span className="font-display text-[30px] sm:text-[36px] font-extrabold leading-tight">
                     {currentWord.meaning}
                   </span>
                   {currentWord.pos && (
-                    <span className="rounded-full bg-white/22 px-3.5 py-1 text-xs font-extrabold">
+                    <span className="rounded-full bg-white/22 px-3 py-0.5 text-[11px] font-extrabold">
                       {currentWord.pos}
                     </span>
                   )}
                   {currentWord.example && (
-                    <p className="max-w-sm text-[13.5px] font-semibold text-white/95">
+                    <p className="max-w-sm text-[13px] font-semibold italic text-white/95">
                       “{currentWord.example}”
                     </p>
                   )}
@@ -625,14 +622,14 @@ export function StudySession({
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => {
                   playToneFeedback('bad', soundEnabled);
                   advanceWithOutcome(currentWord, false);
                 }}
-                className="flex h-[54px] items-center justify-center gap-2 rounded-full bg-[var(--rs)] font-display text-[15px] font-bold text-[var(--rd)] shadow-xs transition-transform active:scale-95"
+                className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-[var(--rs)] font-display text-[15px] font-bold text-[var(--rd)] shadow-xs transition-transform active:scale-95"
               >
                 <XCircle className="h-5 w-5" aria-hidden="true" />
                 <span>Belum Ingat</span>
@@ -643,7 +640,7 @@ export function StudySession({
                   playToneFeedback('good', soundEnabled);
                   advanceWithOutcome(currentWord, true);
                 }}
-                className="flex h-[54px] items-center justify-center gap-2 rounded-full bg-[var(--gs)] font-display text-[15px] font-bold text-[var(--gd)] shadow-xs transition-transform active:scale-95"
+                className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-[var(--gs)] font-display text-[15px] font-bold text-[var(--gd)] shadow-xs transition-transform active:scale-95"
               >
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                 <span>Ingat!</span>
@@ -655,18 +652,17 @@ export function StudySession({
         {/* 2. QUIZ MODE */}
         {mode === 'quiz' && quizQuestions[index] && currentWordArt && (
           <div className="mx-auto w-full max-w-[600px]">
-            <div className="mb-4 flex flex-col items-center gap-2.5 rounded-[28px] bg-white p-6 text-center shadow-[var(--sh)]">
-              <PixarIllustration
-                src={currentWordArt.src}
-                alt={currentWordArt.alt}
-                fallbackEmoji={deck.icon}
-                eager
-                className="h-[100px] w-[136px] rounded-[18px] border border-[var(--ln)] shadow-xs"
-              />
+            <WordStageShowcase
+              src={currentWordArt.src}
+              alt={currentWordArt.alt}
+              fallbackEmoji={deck.icon}
+              size="md"
+            />
+            <div className="mb-4 flex flex-col items-center gap-2 rounded-[28px] bg-white p-5 text-center shadow-[var(--sh)]">
               <span className="text-xs font-extrabold text-[var(--mu)]">
                 Apakah maksud perkataan ini?
               </span>
-              <h2 className="font-display text-[32px] font-extrabold text-[var(--ink)]">
+              <h2 className="font-display text-[30px] font-extrabold text-[var(--ink)]">
                 {quizQuestions[index].prompt}
               </h2>
               {quizQuestions[index].subPrompt && (
@@ -768,18 +764,17 @@ export function StudySession({
         {/* 4. SPELL MODE */}
         {mode === 'spell' && currentWord && currentWordArt && (
           <div className="mx-auto w-full max-w-[520px]">
-            <div className="mb-4 flex flex-col items-center gap-2 rounded-[28px] bg-white p-6 text-center shadow-[var(--sh)]">
-              <PixarIllustration
-                src={currentWordArt.src}
-                alt={currentWordArt.alt}
-                fallbackEmoji={deck.icon}
-                eager
-                className="h-[96px] w-[130px] rounded-[18px] border border-[var(--ln)] shadow-xs"
-              />
+            <WordStageShowcase
+              src={currentWordArt.src}
+              alt={currentWordArt.alt}
+              fallbackEmoji={deck.icon}
+              size="md"
+            />
+            <div className="mb-4 flex flex-col items-center gap-2 rounded-[28px] bg-white p-5 text-center shadow-[var(--sh)]">
               <span className="text-xs font-extrabold text-[var(--mu)]">
                 Taip ejaan Bahasa Inggeris bagi maksud ini:
               </span>
-              <h2 className="font-display text-[30px] font-extrabold text-[var(--ink)]">
+              <h2 className="font-display text-[28px] font-extrabold text-[var(--ink)]">
                 {currentWord.meaning}
               </h2>
               <div className="font-display mt-1 text-[22px] font-extrabold tracking-[0.16em] text-[var(--v2)]">
@@ -845,14 +840,13 @@ export function StudySession({
         {/* 5. JUMBLE MODE */}
         {mode === 'jumble' && currentWord && currentWordArt && (
           <div className="mx-auto w-full max-w-[540px]">
+            <WordStageShowcase
+              src={currentWordArt.src}
+              alt={currentWordArt.alt}
+              fallbackEmoji={deck.icon}
+              size="md"
+            />
             <div className="mb-4 flex flex-col items-center gap-1.5 rounded-[28px] bg-white p-5 text-center shadow-[var(--sh)]">
-              <PixarIllustration
-                src={currentWordArt.src}
-                alt={currentWordArt.alt}
-                fallbackEmoji={deck.icon}
-                eager
-                className="mb-1 h-[90px] w-[122px] rounded-[16px] border border-[var(--ln)] shadow-xs"
-              />
               <span className="text-xs font-extrabold text-[var(--mu)]">
                 Susun huruf menjadi perkataan Inggeris untuk:
               </span>
@@ -963,6 +957,14 @@ export function StudySession({
         {/* 6. LISTEN MODE */}
         {mode === 'listen' && quizQuestions[index] && (
           <div className="mx-auto w-full max-w-[600px]">
+            {selectedOptionId && currentWordArt && (
+              <WordStageShowcase
+                src={currentWordArt.src}
+                alt={currentWordArt.alt}
+                fallbackEmoji={deck.icon}
+                size="md"
+              />
+            )}
             <div className="mb-4 flex flex-col items-center rounded-[28px] bg-white p-6 text-center shadow-[var(--sh)]">
               <button
                 type="button"

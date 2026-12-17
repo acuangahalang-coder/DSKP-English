@@ -144,11 +144,31 @@ h1, h2, h3, .font-display {
   animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@keyframes stageBob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.015); }
+}
+
+.animate-stage-bob {
+  animation: stageBob 5.2s ease-in-out infinite;
+}
+
+@keyframes sparkleFloat {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-10px) rotate(6deg); }
+}
+
+.animate-sparkle-float {
+  animation: sparkleFloat 5.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flashcard-card,
   .animate-shake,
   .animate-drawer-in,
-  .animate-pop-in {
+  .animate-pop-in,
+  .animate-stage-bob,
+  .animate-sparkle-float {
     animation: none !important;
     transition: none !important;
   }

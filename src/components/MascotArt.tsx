@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 
 export function WaveBackdrop() {
@@ -68,6 +68,10 @@ export function PixarIllustration({
 }: PixarIllustrationProps) {
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   if (failed) {
     return (
       <div
@@ -93,5 +97,71 @@ export function PixarIllustration({
       onError={() => setFailed(true)}
       className={`object-cover ${className}`}
     />
+  );
+}
+
+interface WordStageShowcaseProps {
+  src: string;
+  alt: string;
+  fallbackEmoji?: string;
+  size?: 'lg' | 'md';
+}
+
+export function WordStageShowcase({
+  src,
+  alt,
+  fallbackEmoji = '✨',
+  size = 'lg',
+}: WordStageShowcaseProps) {
+  const sizeClass =
+    size === 'lg'
+      ? 'w-[204px] sm:w-[244px]'
+      : 'w-[152px] sm:w-[176px]';
+
+  return (
+    <div
+      data-testid="word-stage-showcase"
+      className={`relative mx-auto mb-3.5 grid aspect-square place-items-center ${sizeClass}`}
+    >
+      {/* Glowing pastel circular stage ring */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F1EBFF 58%, #DED4FA 100%)',
+          boxShadow:
+            'inset 0 -10px 26px rgb(124 111 240 / 0.16), 0 18px 40px -18px rgb(90 76 180 / 0.46)',
+        }}
+      >
+        <div className="absolute inset-[9px] rounded-full border-2 border-dashed border-[#7C6FF0]/22" />
+      </div>
+
+      {/* Floating sparkles matching study stage */}
+      <span
+        aria-hidden="true"
+        className="animate-sparkle-float pointer-events-none absolute top-[10%] -left-1 z-20 text-lg sm:text-xl select-none"
+      >
+        ✨
+      </span>
+      <span
+        aria-hidden="true"
+        className="animate-sparkle-float pointer-events-none absolute -right-0.5 bottom-[14%] z-20 text-lg sm:text-xl select-none"
+        style={{ animationDelay: '-2.5s' }}
+      >
+        ⭐
+      </span>
+
+      {/* Circular 3D Disney Pixar Word Illustration */}
+      <div className="animate-stage-bob relative z-10 h-[84%] w-[84%] overflow-hidden rounded-full bg-[#F3EEFF] shadow-[0_8px_22px_-10px_rgb(90_76_180_/_0.35)] ring-4 ring-white/85">
+        <PixarIllustration
+          src={src}
+          alt={alt}
+          fallbackEmoji={fallbackEmoji}
+          eager
+          className="h-full w-full rounded-full"
+        />
+      </div>
+    </div>
   );
 }

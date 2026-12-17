@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pencil, Trash2, Volume2, X } from 'lucide-react';
 import type { Deck, ProfileProgress, StudyMode } from '../types/vocab';
 import { getDeckStats } from '../utils/studyEngine';
-import { getDeckPixarArtwork } from '../utils/pixarArt';
+import { getDeckPixarArtwork, getWordPixarArtwork } from '../utils/pixarArt';
 import { speakEnglishWord } from '../utils/storage';
 import { PixarIllustration } from './MascotArt';
 import { ProgressRing } from './ProgressRing';
@@ -193,11 +193,18 @@ export function DeckDrawer({
               {deck.words.map((w) => {
                 const mastery = progress.words[w.id]?.mastery ?? 0;
                 const isSpeaking = speakingWordId === w.id;
+                const wordArt = getWordPixarArtwork(w, deck);
                 return (
                   <div
                     key={w.id}
                     className="flex items-center gap-2.5 rounded-[18px] bg-white px-3 py-2.5 shadow-[var(--sh)]"
                   >
+                    <PixarIllustration
+                      src={wordArt.src}
+                      alt={wordArt.alt}
+                      fallbackEmoji={deck.icon}
+                      className="h-10 w-10 shrink-0 rounded-[13px] border border-[var(--ln)]"
+                    />
                     <button
                       type="button"
                       onClick={() => handleSpeakRow(w.id, w.word)}
