@@ -430,12 +430,12 @@ export function StudySession({
               Perubahan Penguasaan Kata
             </h2>
             <div className="max-h-[240px] space-y-1.5 overflow-y-auto pr-1">
-              {summaryData.deltas.map((d) => {
+              {summaryData.deltas.map((d, idx) => {
                 const matchedWord = deck.words.find((w) => w.id === d.wordId);
                 const wordArt = matchedWord ? getWordPixarArtwork(matchedWord, deck) : null;
                 return (
                   <div
-                    key={d.wordId}
+                    key={`${d.wordId}-${idx}`}
                     className="flex items-center gap-3 rounded-2xl bg-[var(--s2)] px-3.5 py-2 text-[12.5px] font-bold"
                   >
                     {wordArt && (

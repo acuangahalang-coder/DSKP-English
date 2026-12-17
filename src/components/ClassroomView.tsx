@@ -9,8 +9,10 @@ interface ClassroomViewProps {
   classrooms: Classroom[];
   allDecks: Deck[];
   activeProfile: Profile;
+  activeMasteredWords: number;
+  activeXp: number;
   onCreateClassroom: (classroom: Classroom) => void;
-  onJoinClassroom: (code: string) => boolean;
+  onJoinClassroom: (code: string) => string | null;
   onOpenDeck: (deck: Deck) => void;
   onNotify: (msg: string, tone?: 'success' | 'info' | 'error') => void;
 }
@@ -19,6 +21,8 @@ export function ClassroomView({
   classrooms,
   allDecks,
   activeProfile,
+  activeMasteredWords,
+  activeXp,
   onCreateClassroom,
   onJoinClassroom,
   onOpenDeck,
@@ -46,8 +50,9 @@ export function ClassroomView({
     e.preventDefault();
     const trimmed = joinCode.trim().toUpperCase();
     if (!trimmed) return;
-    const found = onJoinClassroom(trimmed);
-    if (found) {
+    const joinedClassId = onJoinClassroom(trimmed);
+    if (joinedClassId) {
+      setSelectedClassId(joinedClassId);
       setJoinCode('');
     }
   };
@@ -81,8 +86,8 @@ export function ClassroomView({
           name: activeProfile.name,
           avatar: activeProfile.avatar,
           role: activeProfile.role,
-          masteredWords: 0,
-          xp: 0,
+          masteredWords: activeMasteredWords,
+          xp: activeXp,
         },
       ],
     };

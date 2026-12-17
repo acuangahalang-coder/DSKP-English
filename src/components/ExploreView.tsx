@@ -471,7 +471,12 @@ export function ExploreView({
               <button
                 key={c.id}
                 type="button"
-                onClick={() => onSelectCurriculum(c.id)}
+                onClick={() => {
+                  onSelectCurriculum(c.id);
+                  if (selectedYear === 'custom') {
+                    onSelectYear('all');
+                  }
+                }}
                 aria-pressed={active}
                 className={`h-9 shrink-0 rounded-full px-3.5 text-[12px] font-extrabold whitespace-nowrap shadow-[var(--sh)] transition-all ${
                   active
@@ -493,7 +498,12 @@ export function ExploreView({
               <button
                 key={String(chip.id)}
                 type="button"
-                onClick={() => onSelectYear(chip.id)}
+                onClick={() => {
+                  onSelectYear(chip.id);
+                  if (chip.id === 'custom' && selectedCurriculum !== 'all') {
+                    onSelectCurriculum('all');
+                  }
+                }}
                 aria-pressed={isActive}
                 className={`h-10 shrink-0 rounded-full px-4 text-[13px] font-extrabold whitespace-nowrap shadow-[var(--sh)] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi)] ${
                   isActive

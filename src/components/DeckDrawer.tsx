@@ -3,7 +3,7 @@ import { Pencil, Trash2, Volume2, X } from 'lucide-react';
 import type { Deck, ProfileProgress, StudyMode } from '../types/vocab';
 import { getDeckStats } from '../utils/studyEngine';
 import { getDeckPixarArtwork, getWordPixarArtwork } from '../utils/pixarArt';
-import { speakEnglishWord } from '../utils/storage';
+import { hushSpeech, speakEnglishWord } from '../utils/storage';
 import { PixarIllustration } from './MascotArt';
 import { ProgressRing } from './ProgressRing';
 
@@ -47,12 +47,19 @@ export function DeckDrawer({
   const [speakingWordId, setSpeakingWordId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!deck) return;
+    setSpeakingWordId(null);
+    if (!deck) {
+      hushSpeech();
+      return;
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      hushSpeech();
+    };
   }, [deck, onClose]);
 
   if (!deck) return null;

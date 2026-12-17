@@ -80,11 +80,20 @@ test('buildQuizQuestions produces 4 distinct options with 1 correct answer', () 
   }
 });
 
-test('buildSentenceQuestions shuffles Super Minds options and synthesizes DSKP cloze questions', () => {
-  const allWords = [...DSKP_DECKS, ...EXTRA_DSKP_DECKS, ...SUPER_MINDS_DECKS].flatMap((d) => d.words);
+test('buildSentenceQuestions shuffles Super Minds options, matches distinct words, and validates all 68 decks', () => {
+  const allDecks = [...DSKP_DECKS, ...EXTRA_DSKP_DECKS, ...SUPER_MINDS_DECKS];
+  const allWords = allDecks.flatMap((d) => d.words);
+
+  const sm1AtSchool = SUPER_MINDS_DECKS.find((d) => d.id === 'sm1-1')!;
+  const sm1Qs = buildSentenceQuestions(sm1AtSchool, allWords, () => 0.13);
+  assert.equal(new Set(sm1Qs.map((q) => q.linkedWord.id)).size, sm1Qs.length);
+  const pencilQ = sm1Qs.find((q) => q.correctAnswer === 'pencil')!;
+  assert.equal(pencilQ.linkedWord.word, 'pencil');
+
   const smDeck = SUPER_MINDS_DECKS.find((d) => d.id === 'sm2-0')!;
   const smQs = buildSentenceQuestions(smDeck, allWords, () => 0.13);
   assert.equal(smQs.length, 4);
+  assert.equal(new Set(smQs.map((q) => q.linkedWord.id)).size, 4);
   for (const q of smQs) {
     assert.equal(q.options.length, 4);
     assert.equal(new Set(q.options).size, 4);
@@ -93,13 +102,15 @@ test('buildSentenceQuestions shuffles Super Minds options and synthesizes DSKP c
     assert.ok(q.linkedWord.word.length > 0);
   }
 
-  const dskpQs = buildSentenceQuestions(DSKP_DECKS[0], allWords, () => 0.57);
-  assert.equal(dskpQs.length, Math.min(6, DSKP_DECKS[0].words.length));
-  for (const q of dskpQs) {
-    assert.equal(q.options.length, 4);
-    assert.equal(new Set(q.options).size, 4);
-    assert.ok(q.options.includes(q.correctAnswer));
-    assert.ok(q.prompt.includes('___'));
+  for (const deck of allDecks) {
+    const qs = buildSentenceQuestions(deck, allWords, () => 0.57);
+    assert.ok(qs.length > 0, `Expected sentence questions for ${deck.id}`);
+    for (const q of qs) {
+      assert.equal(q.options.length, 4, `Expected 4 options in ${deck.id}`);
+      assert.equal(new Set(q.options).size, 4, `Expected unique options in ${deck.id}`);
+      assert.ok(q.options.includes(q.correctAnswer), `Expected correctAnswer in options for ${deck.id}`);
+      assert.ok(q.prompt.includes('___'), `Expected ___ blank in ${deck.id}`);
+    }
   }
 });
 

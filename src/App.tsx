@@ -152,6 +152,9 @@ export default function App() {
     setEditingDeck(null);
     setActiveTab('explore');
     setSelectedYear('custom');
+    setSelectedCurriculum('all');
+    setSearchQuery('');
+    setStatusFilter('all');
     notify(`Dek "${deck.title}" berjaya disimpan.`, 'success');
   };
 
@@ -165,10 +168,17 @@ export default function App() {
   };
 
   const handleDeleteCustomDeck = (deck: Deck) => {
+    const remainingCount = appState.customDecks.filter((d) => d.id !== deck.id).length;
     setAppState((prev) => ({
       ...prev,
       customDecks: prev.customDecks.filter((d) => d.id !== deck.id),
     }));
+    if (editingDeck?.id === deck.id) {
+      setEditingDeck(null);
+    }
+    if (selectedYear === 'custom' && remainingCount === 0) {
+      setSelectedYear('all');
+    }
     setDrawerDeckId(null);
     notify(`Dek "${deck.title}" telah dipadam.`, 'info');
   };
@@ -181,18 +191,18 @@ export default function App() {
     notify(`Kelas "${classroom.name}" (Kod: ${classroom.code}) berjaya dibina.`, 'success');
   };
 
-  const handleJoinClassroom = (code: string) => {
+  const handleJoinClassroom = (code: string): string | null => {
     const target = appState.classrooms.find((c) => c.code.toUpperCase() === code);
     if (!target) {
       notify(`Kod kelas "${code}" tidak ditemui.`, 'error');
-      return false;
+      return null;
     }
     const alreadyIn = target.members.some(
-      (m) => m.name.toLowerCase() === activeProfile.name.toLowerCase()
+      (m) => m.id === activeProfile.id || m.name.toLowerCase() === activeProfile.name.toLowerCase()
     );
     if (alreadyIn) {
       notify(`Anda sudah berada dalam kelas ${target.name}.`, 'info');
-      return true;
+      return target.id;
     }
     setAppState((prev) => ({
       ...prev,
@@ -218,7 +228,7 @@ export default function App() {
       ),
     }));
     notify(`Berjaya menyertai kelas ${target.name}!`, 'success');
-    return true;
+    return target.id;
   };
 
   const handleSelectProfile = (profileId: string) => {
@@ -334,6 +344,10 @@ export default function App() {
             classrooms={appState.classrooms}
             allDecks={allDecks}
             activeProfile={activeProfile}
+            activeMasteredWords={
+              Object.values(activeProgress.words).filter((w) => w.mastery >= 80).length
+            }
+            activeXp={activeProgress.xp}
             onCreateClassroom={handleCreateClassroom}
             onJoinClassroom={handleJoinClassroom}
             onOpenDeck={(deck) => setDrawerDeckId(deck.id)}

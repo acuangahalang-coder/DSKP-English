@@ -203,20 +203,51 @@ export function buildSentenceQuestions(
   distractorPool: VocabWord[],
   rng: () => number = Math.random
 ): ShuffledSentenceQuestion[] {
-  const findMatchingWord = (q: SentenceQuestion, answer: string): VocabWord => {
-    const ansLower = answer.toLowerCase();
-    return (
-      deck.words.find(
-        (w) =>
-          w.word.toLowerCase() === ansLower ||
-          q.prompt.toLowerCase().includes(w.word.toLowerCase()) ||
-          q.hint.toLowerCase().includes(w.meaning.toLowerCase())
-      ) ?? deck.words[0]
-    );
+  const usedWordIds = new Set<string>();
+  const findMatchingWord = (
+    q: SentenceQuestion,
+    answer: string,
+    qIndex: number
+  ): VocabWord => {
+    const ansLower = answer.trim().toLowerCase();
+    const promptLower = q.prompt.toLowerCase();
+    const hintLower = q.hint.toLowerCase();
+    const optionSet = new Set(q.options.map((opt) => opt.trim().toLowerCase()));
+
+    const pickBest = (candidates: VocabWord[]) =>
+      candidates.find((w) => !usedWordIds.has(w.id)) ?? candidates[0];
+
+    const exactAnswer = deck.words.filter((w) => w.word.trim().toLowerCase() === ansLower);
+    let chosen: VocabWord | undefined = pickBest(exactAnswer);
+
+    if (!chosen) {
+      const exactOption = deck.words.filter((w) => optionSet.has(w.word.trim().toLowerCase()));
+      chosen = pickBest(exactOption);
+    }
+
+    if (!chosen) {
+      const boundaryMatches = deck.words.filter((w) => {
+        const wEsc = w.word.trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const mEsc = w.meaning.trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const wRe = wEsc ? new RegExp(`\\b${wEsc}\\b`, 'i') : null;
+        const mRe = mEsc ? new RegExp(`\\b${mEsc}\\b`, 'i') : null;
+        return Boolean((wRe && wRe.test(promptLower)) || (mRe && mRe.test(hintLower)));
+      });
+      chosen = pickBest(boundaryMatches);
+    }
+
+    if (!chosen) {
+      chosen =
+        deck.words.find((w) => !usedWordIds.has(w.id)) ??
+        deck.words[qIndex % deck.words.length];
+    }
+
+    usedWordIds.add(chosen.id);
+    return chosen;
   };
 
   if (deck.sentenceQuestions && deck.sentenceQuestions.length > 0) {
-    return deck.sentenceQuestions.map((q) => {
+    return deck.sentenceQuestions.map((q, idx) => {
       const correctAnswer = q.options[q.correctIndex] ?? q.options[0];
       const shuffledOptions = shuffleArray([...q.options], rng);
       return {
@@ -226,7 +257,7 @@ export function buildSentenceQuestions(
         hint: q.hint,
         options: shuffledOptions,
         correctAnswer,
-        linkedWord: findMatchingWord(q, correctAnswer),
+        linkedWord: findMatchingWord(q, correctAnswer, idx),
       };
     });
   }

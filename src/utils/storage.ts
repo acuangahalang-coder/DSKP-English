@@ -62,6 +62,20 @@ let AC: AudioContext | null = null;
 let spKeep: number | null = null;
 let pendingSpeakTimer: number | null = null;
 let speechSafetyTimer: number | null = null;
+let activeSpeakToken = 0;
+let activeOnEnd: (() => void) | null = null;
+
+function flushActiveOnEnd(): void {
+  const cb = activeOnEnd;
+  activeOnEnd = null;
+  if (cb) {
+    try {
+      cb();
+    } catch {
+      // Ignore callback errors during cleanup
+    }
+  }
+}
 
 function ac(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -161,6 +175,7 @@ export function playToneFeedback(
 }
 
 export function hushSpeech(): void {
+  activeSpeakToken += 1;
   try {
     if (pendingSpeakTimer !== null && typeof window !== 'undefined') {
       window.clearTimeout(pendingSpeakTimer);
@@ -179,6 +194,8 @@ export function hushSpeech(): void {
     }
   } catch {
     // Ignore synthesis cancel errors
+  } finally {
+    flushActiveOnEnd();
   }
 }
 
@@ -194,12 +211,31 @@ export function speakEnglishWord(
 ): boolean {
   if (!enabled) return false;
 
+  // Cleanly end any prior speaking state before starting the new utterance
+  activeSpeakToken += 1;
+  const myToken = activeSpeakToken;
+  flushActiveOnEnd();
+
+  if (pendingSpeakTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(pendingSpeakTimer);
+    pendingSpeakTimer = null;
+  }
+  if (speechSafetyTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(speechSafetyTimer);
+    speechSafetyTimer = null;
+  }
+  if (spKeep !== null && typeof window !== 'undefined') {
+    window.clearInterval(spKeep);
+    spKeep = null;
+  }
+
   // Immediate tactile audio & visual confirmation
   sfx.click(enabled);
+  activeOnEnd = callbacks?.onEnd ?? null;
   callbacks?.onStart?.();
 
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    callbacks?.onEnd?.();
+    flushActiveOnEnd();
     return false;
   }
 
@@ -220,19 +256,6 @@ export function speakEnglishWord(
       } catch {
         // Ignore cancel failure
       }
-    }
-
-    if (pendingSpeakTimer !== null) {
-      window.clearTimeout(pendingSpeakTimer);
-      pendingSpeakTimer = null;
-    }
-    if (speechSafetyTimer !== null) {
-      window.clearTimeout(speechSafetyTimer);
-      speechSafetyTimer = null;
-    }
-    if (spKeep !== null) {
-      window.clearInterval(spKeep);
-      spKeep = null;
     }
 
     const utter = new SpeechSynthesisUtterance(text);
@@ -261,6 +284,7 @@ export function speakEnglishWord(
     }
 
     const cleanup = () => {
+      if (myToken !== activeSpeakToken) return;
       if (spKeep !== null) {
         window.clearInterval(spKeep);
         spKeep = null;
@@ -269,14 +293,22 @@ export function speakEnglishWord(
         window.clearTimeout(speechSafetyTimer);
         speechSafetyTimer = null;
       }
-      callbacks?.onEnd?.();
+      flushActiveOnEnd();
     };
 
     utter.onstart = () => {
+      if (myToken !== activeSpeakToken) return;
       if (spKeep !== null) {
         window.clearInterval(spKeep);
       }
       spKeep = window.setInterval(() => {
+        if (myToken !== activeSpeakToken) {
+          if (spKeep !== null) {
+            window.clearInterval(spKeep);
+            spKeep = null;
+          }
+          return;
+        }
         try {
           if (!sy.speaking && !sy.pending) {
             if (spKeep !== null) {
@@ -300,6 +332,7 @@ export function speakEnglishWord(
     speechSafetyTimer = window.setTimeout(cleanup, Math.max(1000, text.length * 145));
 
     const runSpeak = () => {
+      if (myToken !== activeSpeakToken) return;
       try {
         sy.speak(utter);
       } catch {
@@ -318,7 +351,9 @@ export function speakEnglishWord(
 
     return true;
   } catch {
-    callbacks?.onEnd?.();
+    if (myToken === activeSpeakToken) {
+      flushActiveOnEnd();
+    }
     return false;
   }
 }
