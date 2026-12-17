@@ -31,6 +31,7 @@ const STUDY_MODES: Array<{
   { id: 'spell', icon: '✏️', title: 'Eja Perkataan', desc: 'Taip ejaan Inggeris', bg: '#FFF0E1' },
   { id: 'listen', icon: '🎧', title: 'Dengar & Pilih', desc: 'Latihan sebutan audio', bg: '#E6F3FE' },
   { id: 'jumble', icon: '🔤', title: 'Susun Huruf', desc: 'Susun huruf bercampur', bg: '#FFF5DF' },
+  { id: 'sent', icon: '🧱', title: 'Bina Ayat', desc: 'Lengkapkan ayat & tatabahasa', bg: '#E1F7EF' },
 ];
 
 export function DeckDrawer({
@@ -57,7 +58,7 @@ export function DeckDrawer({
   if (!deck) return null;
 
   const stats = getDeckStats(deck, progress);
-  const deckArt = getDeckPixarArtwork(deck.id, deck.year);
+  const deckArt = getDeckPixarArtwork(deck.id, deck.year, deck.title);
 
   const handleSpeakRow = (wordId: string, text: string) => {
     if (!soundEnabled) {
@@ -116,6 +117,7 @@ export function DeckDrawer({
           <div className="overflow-hidden rounded-[24px] bg-white p-3.5 shadow-[var(--sh)]">
             <PixarIllustration
               src={deckArt.src}
+              svgKey={deckArt.svgKey}
               alt={deckArt.alt}
               fallbackEmoji={deck.icon}
               eager
@@ -201,6 +203,7 @@ export function DeckDrawer({
                   >
                     <PixarIllustration
                       src={wordArt.src}
+                      svgKey={wordArt.svgKey}
                       alt={wordArt.alt}
                       fallbackEmoji={deck.icon}
                       className="h-10 w-10 shrink-0 rounded-[13px] border border-[var(--ln)]"

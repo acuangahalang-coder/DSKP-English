@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#E9E5FA">
+<title>DSKP English + Super Minds 1–6</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/baloo-2@latest/latin-wght-normal.css">
+<style>
+:root{--bg:#E9E5FA;--bg2:#DCD6F7;--sf:#fff;--s2:#F5F2FE;--s3:#EFEBFD;--ink:#2A2A45;--mu:#6E6A93;--fa:#9B97BE;--ln:#E7E2F8;--l2:#D8D1F2;--pe:#7C6FF0;--pe2:#5B4FD6;--pes:#EDE9FE;--pa:#FFB877;--pa2:#F0954F;--pas:#FFF0E1;--pk:#FF8FB1;--pks:#FFE9F0;--mi:#6FD3B0;--mis:#E1F7EF;--sk:#7FC4F5;--sks:#E6F3FE;--am:#FFC85C;--ams:#FFF5DF;--re:#FF6B6B;--res:#FFE8E8;--nav:#2A2A45;--fd:'Baloo 2 Variable','Baloo 2',ui-rounded,system-ui,sans-serif;--fb:system-ui,-apple-system,'Segoe UI',sans-serif;--sh:0 10px 26px -12px rgb(90 76 180/.28);--sh2:0 18px 40px -16px rgb(90 76 180/.38)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--fb);font-size:14.5px;line-height:1.5;color:var(--ink);min-height:100vh;background:radial-gradient(900px 520px at 12% -8%,#F3EEFF,transparent 60%),radial-gradient(760px 460px at 92% 4%,#E4F0FF,transparent 58%),radial-gradient(700px 420px at 50% 108%,#FFEBDC,transparent 60%),linear-gradient(170deg,var(--bg),var(--bg2));background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid rgba(124,111,240,.6);outline-offset:2px;border-radius:12px}
+*{scrollbar-width:thin;scrollbar-color:#BFB4EE transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:rgba(255,255,255,.45);border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(#A99BF0,#FFB877);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(#7C6FF0,#F0954F);background-clip:padding-box}
+.top{position:sticky;top:0;z-index:40;background:rgba(233,229,250,.86);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.6)}
+.topin{max-width:1120px;margin:0 auto;height:64px;display:flex;align-items:center;gap:8px;padding:0 14px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:800;font-size:17px}
+.brand span{width:38px;height:38px;border-radius:14px;background:linear-gradient(140deg,#8E7FF5,#FFB877);display:grid;place-items:center;box-shadow:var(--sh);flex:none}
+.tr{margin-left:auto;display:flex;gap:7px;align-items:center}
+.rnd{width:40px;height:40px;border-radius:50%;background:var(--sf);box-shadow:var(--sh);display:grid;place-items:center;font-size:16px;color:var(--ink);transition:.16s;flex:none}
+.rnd:hover{transform:translateY(-2px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:99px;font-family:var(--fd);font-weight:700;font-size:15px;transition:.16s;white-space:nowrap}
+.btn:active{transform:scale(.96)}.btn:disabled{opacity:.45;pointer-events:none}
+.bp{background:linear-gradient(140deg,var(--pa),var(--pa2));color:#3A2A16;box-shadow:0 10px 22px -10px rgba(240,149,79,.9)}
+.bp:hover{transform:translateY(-2px)}
+.bv{background:linear-gradient(140deg,#8E7FF5,var(--pe2));color:#fff;box-shadow:0 10px 22px -10px rgba(91,79,214,.8)}
+.bv:hover{transform:translateY(-2px)}
+.bs{background:var(--sf);color:var(--ink);box-shadow:var(--sh)}.bs:hover{transform:translateY(-2px)}
+.bg{color:var(--mu)}.bg:hover{background:rgba(255,255,255,.7);color:var(--ink)}
+.bd{background:var(--res);color:#C64545}
+.bsm{height:36px;padding:0 14px;font-size:13px}.bic{width:36px;height:36px;padding:0;border-radius:50%}
+.card{background:var(--sf);border-radius:26px;box-shadow:var(--sh);padding:19px}
+.card h2{font-family:var(--fd);font-size:17.5px;display:flex;align-items:center;gap:8px;margin-bottom:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tt{font-family:var(--fd);font-size:22px;margin:22px 0 11px;line-height:1.2}
+.hi{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.hi i{width:52px;height:52px;border-radius:50%;background:linear-gradient(140deg,#C9BEFB,#FFD3AC);display:grid;place-items:center;font-size:25px;font-style:normal;box-shadow:var(--sh);flex:none}
+.hi b{font-family:var(--fd);font-size:19px;display:block;line-height:1.2}
+.hi small{font-size:11.5px;color:var(--mu);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:13px}
+.ls{position:relative;text-align:left;background:var(--sf);border-radius:26px;box-shadow:var(--sh);padding:16px;display:flex;flex-direction:column;gap:8px;min-height:188px;transition:.18s;width:100%;overflow:hidden;animation:fu .45s both;border:0;cursor:pointer}
+.ls:hover{transform:translateY(-5px);box-shadow:var(--sh2)}
+.ls h3{font-family:var(--fd);font-size:16px;line-height:1.22;padding-right:50px}
+.ls p{font-size:11.5px;color:var(--mu);font-weight:600;max-width:70%}
+.ls .cnt{position:absolute;top:14px;right:14px;width:41px;height:41px;border-radius:50%;background:var(--nav);color:#fff;display:grid;place-items:center;font-family:var(--fd);font-size:12px;font-weight:700;z-index:2}
+.ls .foot{margin-top:auto;display:flex;gap:6px;align-items:center;position:relative;z-index:1;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 10px;border-radius:99px;font-size:10.5px;font-weight:800}
+.study{min-height:100vh;display:flex;flex-direction:column}
+.sh{position:sticky;top:0;z-index:40;background:rgba(233,229,250,.92);backdrop-filter:blur(14px)}
+.shin{max-width:860px;margin:0 auto;height:62px;display:flex;align-items:center;gap:9px;padding:0 14px}
+.shin .t{flex:1;text-align:center;min-width:0}
+.shin .t b{font-family:var(--fd);font-size:14.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shin .t small{font-size:10.5px;color:var(--mu);font-weight:700}
+.cnt{font-family:var(--fd);font-size:13px;background:var(--nav);color:#fff;padding:6px 12px;border-radius:99px;flex:none}
+.pg{max-width:860px;margin:0 auto;padding:0 14px 8px}
+.pg .t{height:11px;border-radius:99px;background:rgba(255,255,255,.7)}
+.pg i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFD3AC,var(--pa));transition:width .45s}
+.sb{flex:1;width:100%;max-width:860px;margin:0 auto;padding:12px 14px 40px;display:flex;flex-direction:column}
+.hint{text-align:center;color:var(--mu);font-weight:700;font-size:11.5px;margin-top:auto;padding-top:14px}
+.stage{position:relative;display:grid;place-items:center;margin:2px auto 10px;width:min(250px,68vw);aspect-ratio:1}
+.stage .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#F1EBFF 58%,#DED4FA);box-shadow:inset 0 -10px 26px rgba(124,111,240,.16),0 18px 40px -18px rgba(90,76,180,.5)}
+.stage .ring:after{content:"";position:absolute;inset:9px;border-radius:50%;border:2px dashed rgba(124,111,240,.22)}
+.stage svg{position:relative;z-index:1;width:90%;height:90%;animation:bob 5.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+.fz{perspective:1300px;max-width:470px;width:100%;margin:0 auto}
+.fcard{position:relative;height:250px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.3,1.05);cursor:pointer}
+.fcard.fl{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:21px;text-align:center;box-shadow:var(--sh2)}
+.face.f{background:var(--sf)}
+.face.b{background:linear-gradient(140deg,#9C8DF7,#7C6FF0 55%,#6A5AE0);color:#fff;transform:rotateY(180deg)}
+.face .w{font-family:var(--fd);font-weight:800;font-size:clamp(25px,6.2vw,39px);line-height:1.08}
+.lab{font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--fa)}
+.face.b .lab{color:rgba(255,255,255,.72)}
+.syl{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.syl b{font-family:var(--fd);font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--pes);color:var(--pe2)}
+.face.b .syl b{background:rgba(255,255,255,.22);color:#fff}
+.ex{font-size:12.5px;font-weight:600;font-style:italic;opacity:.95;max-width:330px}
+.ar{display:flex;gap:10px;max-width:470px;width:100%;margin:13px auto 0}
+.ar .btn{flex:1;height:52px;font-size:14.5px}
+.bno{background:var(--res);color:#C64545}.byes{background:var(--mis);color:#1E8A6A}
+.sent{font-family:var(--fd);font-size:clamp(17px,4vw,25px);line-height:1.35;text-align:center;margin:12px 0}
+.sent u{text-decoration:none;padding:2px 11px;border-radius:12px;background:var(--pes);color:var(--pe2);border-bottom:3px solid var(--pe)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.op{display:flex;align-items:center;gap:10px;padding:13px;border-radius:21px;background:var(--sf);box-shadow:var(--sh);font-weight:700;font-size:13.5px;text-align:left;min-height:60px;transition:.15s;border:0;cursor:pointer}
+.op:hover{transform:translateY(-3px)}
+.op .k{width:27px;height:27px;border-radius:50%;background:var(--pes);color:var(--pe2);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.op.good{background:var(--mis);box-shadow:0 0 0 3px var(--mi)}
+.op.bad{background:var(--res);box-shadow:0 0 0 3px var(--re);animation:sk .4s}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mgrid.imgmode{gap:12px}
+.mt{position:relative;min-height:74px;border-radius:20px;background:var(--sf);box-shadow:var(--sh);font-weight:800;font-size:12.5px;padding:9px;display:grid;place-items:center;text-align:center;transition:.15s;overflow:hidden;border:0;cursor:pointer}
+.mt:hover{transform:translateY(-3px)}
+.mt.sel{background:var(--pes);box-shadow:0 0 0 3px var(--pe)}
+.mt.bad{background:var(--res);animation:sk .4s}
+.mt.imgtile{min-height:134px;padding:5px;background:radial-gradient(circle at 50% 34%,#FFF,#FFF4E6 52%,#FFE2C6);border:2px solid rgba(240,149,79,.32)}
+.mt.imgtile svg{width:100%;height:100%;max-height:122px;display:block}
+.mt.imgtile.sel{background:radial-gradient(circle at 50% 34%,#FFF,#EFE9FE 52%,#DCD2FB);border-color:var(--pe);box-shadow:0 0 0 4px rgba(124,111,240,.28)}
+.sf{display:flex;gap:9px;max-width:470px;width:100%;margin:12px auto 0}
+.inp{width:100%;height:45px;border-radius:16px;border:1.5px solid var(--l2);background:var(--s2);padding:0 14px;font-weight:600;outline:none;transition:.15s}
+.inp:focus{border-color:var(--pe);background:#fff;box-shadow:0 0 0 4px rgba(124,111,240,.14)}
+.sf .inp{height:52px;font-size:16px;font-weight:800;text-align:center;border-radius:99px}
+.fb{max-width:470px;width:100%;margin:9px auto 0;text-align:center;font-weight:800;font-size:13.5px;min-height:20px}
+.fb.ok{color:#1E8A6A}.fb.no{color:#C64545}
+.ja{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;min-height:55px;padding:9px;border-radius:22px;border:2px dashed var(--l2);background:rgba(255,255,255,.6);margin-bottom:11px}
+.jt{width:43px;height:43px;border-radius:16px;font-family:var(--fd);font-weight:800;font-size:19px;display:grid;place-items:center;transition:.13s;border:0;cursor:pointer}
+.jt.p{background:var(--sf);box-shadow:var(--sh)}
+.jt.p.used{opacity:.22;pointer-events:none}
+.jt.a{background:linear-gradient(140deg,#8E7FF5,var(--pe2));color:#fff}
+.sum{max-width:520px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;flex:1;justify-content:center;animation:fu .5s both}
+.sum h1{font-family:var(--fd);font-size:clamp(24px,5vw,32px);line-height:1.15}
+.sum h1 em{font-style:normal;background:var(--pes);color:var(--pe2);padding:0 8px;border-radius:10px}
+.sum .ss{color:var(--mu);font-weight:700;margin-top:6px}
+#tl{position:fixed;right:15px;bottom:15px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:min(330px,calc(100vw - 30px))}
+.to{display:flex;align-items:center;gap:9px;background:var(--sf);border-radius:19px;padding:11px 13px;box-shadow:var(--sh2);font-weight:700;font-size:12.5px;animation:pp .24s}
+.to span.ic{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-style:normal;flex:none}
+@keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pp{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes sk{0%,100%{transform:none}25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}.mgrid.imgmode{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.g2{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.opts{grid-template-columns:1fr}.mgrid{grid-template-columns:repeat(3,1fr)}.mgrid.imgmode{grid-template-columns:repeat(2,1fr)}.mt.imgtile{min-height:140px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="tl" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s);};
+var app=$('#app');
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var shf=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;};
+var _g=0,DEF='',UID=0;
+function rg(a,b,c){var i='r'+(++_g);DEF+='<radialGradient id="'+i+'" cx="32%" cy="22%" r="90%"><stop offset="0" stop-color="'+a+'"/><stop offset=".36" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>';return 'url(#'+i+')';}
+function lg(a,b){var i='l'+(++_g);DEF+='<linearGradient id="'+i+'" x1=".08" y1="0" x2=".62" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset=".46" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';return 'url(#'+i+')';}
+function B(x,y,r,a,b,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+rg(a,b,c)+'"/><ellipse cx="'+(x-r*.33)+'" cy="'+(y-r*.45)+'" rx="'+(r*.31)+'" ry="'+(r*.19)+'" fill="#fff" opacity=".7" transform="rotate(-26 '+(x-r*.33)+' '+(y-r*.45)+')"/><circle cx="'+(x+r*.3)+'" cy="'+(y-r*.46)+'" r="'+(r*.09)+'" fill="#fff" opacity=".5"/>';}
+function K(x,y,w,h,r,a,b){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+lg(a,b)+'"/><rect x="'+(x+3)+'" y="'+(y+3)+'" width="'+(w-6)+'" height="'+(h*.3).toFixed(1)+'" rx="'+(r*.55).toFixed(1)+'" fill="#fff" opacity=".3"/>';}
+function E(x,y,rx,ry){return '<ellipse cx="'+x+'" cy="'+(y+2)+'" rx="'+(rx*1.12)+'" ry="'+(ry*1.2)+'" fill="#5B4FD6" opacity=".08"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="#3B2F6B" opacity=".2"/>';}
+function C(x,y,r,f,o){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>';}
+function P(d,a,b){return '<path d="'+d+'" fill="'+lg(a,b)+'"/>';}
+function L(d,c,w){return '<path d="'+d+'" stroke="'+c+'" stroke-width="'+(w||5)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';}
+function T(x,y,s,t,a,b){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="Baloo 2 Variable,Baloo 2,system-ui" font-size="'+s+'" font-weight="800" fill="'+lg(a,b)+'">'+esc(t)+'</text>';}
+function F(x,y,s){return C(x-s,y,s*.42,'#33293F')+C(x+s,y,s*.42,'#33293F')+C(x-s+s*.15,y-s*.16,s*.15,'#fff')+C(x+s+s*.15,y-s*.16,s*.15,'#fff')+L('M'+(x-s*.55)+' '+(y+s*.7)+'q'+(s*.55)+' '+(s*.58)+' '+(s*1.1)+' 0','#33293F',s*.2);}
+function HEAD(x,y,r){return B(x,y,r,'#FFEBD8','#F8C6A2','#D4906A');}
+function HAIR(x,y,r){return P('M'+(x-r)+' '+(y-2)+'c0-'+(r*.85)+' '+(r*.45)+'-'+(r*1.25)+' '+r+'-'+(r*1.25)+'s'+r+' '+(r*.4)+' '+r+' '+(r*1.25)+'c0-'+(r*.42)+'-'+(r*.45)+'-'+(r*.62)+'-'+r+'-'+(r*.62)+'s-'+r+' '+(r*.2)+'-'+r+' '+(r*.62)+'z','#6B5680','#33293F');}
+var CC=['#8E7FF5','#FF8FB1','#FFC85C','#6FD3B0','#7FC4F5','#FFB877','#B69CF8','#FF6B6B'];
+var SC={
+chair:"e|100|180|48|9;k|60|40|80|70|20|#FFC98F|#D4763A;k|54|106|92|24|12|#FFD98A|#E09A2E;k|60|128|15|50|7|#D9A47E|#8A5A3A;k|125|128|15|50|7|#D9A47E|#8A5A3A;c|100|72|14|#fff|.22",
+book:"e|100|172|54|9;p|M100 62c-16-12-40-14-56-8v92c16-6 40-4 56 8z|#FFB3CB|#D4467C;p|M100 62c16-12 40-14 56-8v92c-16-6-40-4-56 8z|#9CD9F7|#2E7FB8",
+pen:"e|100|174|40|9;p|M118 34l24 24-64 64-24-24z|#A99BF8|#4A3FBB;k|112|28|32|20|8|#FFD98A|#E09A2E",
+apple:"e|100|178|46|9;p|M100 56c16-12 40 0 40 30s-18 62-40 62-40-32-40-62 24-42 40-30z|#FFB3B3|#E0304A;l|M100 56q2-18 14-24|#8A5A3A|6",
+cat:"e|100|178|48|9;p|M60 64l4-34 32 22z|#FFC98F|#D4763A;p|M140 64l-4-34-32 22z|#FFC98F|#D4763A;b|100|104|48|#FFE0C4|#F0A868|#B86A28;f|100|102|14",
+dog:"e|100|178|48|9;p|M54 76q-16 36 4 60q17-10 15-46z|#D9A47E|#8A5A3A;p|M146 76q16 36-4 60q-17-10-15-46z|#D9A47E|#8A5A3A;b|100|100|46|#FFE8D4|#E8A87C|#A8683E",
+elephant:"e|100|180|50|9;b|62|90|30|#E4DEF5|#A8A0C0|#6E6688;b|138|90|30|#E4DEF5|#A8A0C0|#6E6688;b|100|96|42|#EFEAF9|#B8B0D0|#7E7698;f|100|90|12",
+sun:"e|100|180|42|9;l|M100 20v20M100 152v20M20 96h20M160 96h20|#FFC85C|8;b|100|96|46|#FFF3C4|#FFC03C|#D08A16",
+rain:"e|100|180|44|9;b|72|80|30|#FFFFFF|#EAE6F6|#BEB6D4;b|112|70|36|#FFFFFF|#EAE6F6|#BEB6D4;p|M74 122l8 20a8 8 0 0 1-16 0z|#B3E4FB|#2E7FB8;p|M100 134l8 20a8 8 0 0 1-16 0z|#B3E4FB|#2E7FB8",
+kite:"e|100|182|40|8;p|M100 22l48 58-48 64-48-64z|#FFB3CB|#D4467C;p|M100 22l48 58h-48z|#FFD98A|#E09A2E",
+ball:"e|100|180|44|9;b|100|96|52|#FFFFFF|#F2EDF9|#BEB6D4;p|M100 60l21 15-8 25h-26l-8-25z|#FF8A8A|#C64545",
+car:"e|100|180|52|9;p|M28 132q6-31 27-33l17-25h56l17 25q21 2 27 33z|#FF8A8A|#C64545;b|58|142|18|#4A4460|#33293F|#1A1626;b|142|142|18|#4A4460|#33293F|#1A1626",
+house:"e|100|182|52|8;p|M20 92l80-56 80 56z|#FF8A8A|#C64545;k|40|92|120|86|12|#FFF6EC|#F0D8C0;k|58|112|30|30|8|#9CD9F7|#2E7FB8",
+tree:"e|100|182|44|8;k|90|102|18|76|9|#D9A47E|#8A5A3A;b|100|72|42|#B8EED8|#3FBF94|#166A4C;c|84|62|7|#FFB3CB;c|118|80|6|#FFC85C",
+heart:"e|100|180|44|9;p|M100 158c-34-24-52-42-52-64a29 29 0 0 1 52-19 29 29 0 0 1 52 19c0 22-18 40-52 64z|#FFB3B3|#E0304A|#9C1428",
+_orb:"e|100|178|44|9;b|100|96|52|#E0D2FC|#8E7FF5|#3F34A8;c|152|50|9|#FFC85C|.9"
+};
+var ALIAS={sun:'sun',sunny:'sun',rainy:'rain',rain:'rain',cloud:'rain',wind:'rain',snow:'rain',big:'heart',small:'heart',long:'heart',short:'heart',old:'heart',new:'heart',ugly:'heart',beautiful:'heart'};
+function draw(spec){var out='',ops=String(spec).split(';'),i;
+for(i=0;i<ops.length;i++){var a=ops[i].split('|'),t=a[0];
+if(t==='b')out+=B(+a[1],+a[2],+a[3],a[4],a[5],a[6]);
+else if(t==='k')out+=K(+a[1],+a[2],+a[3],+a[4],+a[5],a[6],a[7]);
+else if(t==='e')out+=E(+a[1],+a[2],+a[3],+a[4]);
+else if(t==='c')out+=C(+a[1],+a[2],+a[3],a[4],a[5]?+a[5]:0);
+else if(t==='p')out+=P(a[1],a[2],a[3]);
+else if(t==='l')out+=L(a[1],a[2],+a[3]);
+else if(t==='t')out+=T(+a[1],+a[2],+a[3],a[4],a[5],a[6]);
+else if(t==='f')out+=F(+a[1],+a[2],+a[3]);
+else if(t==='h')out+=HEAD(+a[1],+a[2],+a[3]);
+else if(t==='r')out+=HAIR(+a[1],+a[2],+a[3]);}
+return out;}
+function keyFor(term){var t=String(term||'').toLowerCase().replace(/[^a-z ]/g,'').trim().replace(/\s+/g,'');if(SC[t])return t;if(ALIAS[t])return ALIAS[t];return '_orb';}
+function scene(term,size){_g=0;DEF='';var k=keyFor(term),body;
+try{body=draw(SC[k]||SC._orb);}catch(e){body=draw(SC._orb);}
+var u='s'+(++UID);
+var defs='<radialGradient id="'+u+'b" cx="45%" cy="30%" r="74%"><stop offset="0" stop-color="#FFF"/><stop offset=".5" stop-color="#F7F2FF"/><stop offset="1" stop-color="#DCD2F5"/></radialGradient><filter id="'+u+'s" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#3B2F6B" flood-opacity=".3"/></filter>';
+return '<svg viewBox="0 0 200 200" width="'+size+'" height="'+size+'" role="img" aria-label="'+esc(term)+'"><defs>'+defs+DEF+'</defs><circle cx="100" cy="97" r="93" fill="url(#'+u+'b)"/><g filter="url(#'+u+'s)">'+body+'</g></svg>';}
+function sylOf(w){w=String(w||'').toLowerCase().replace(/[^a-z ]/g,'');if(!w)return '';
+return w.split(' ').map(function(x){if(x.length<4)return x;var m=x.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy]*$|[^aeiouy](?=[^aeiouy]))?/g);if(!m||m.length<2)return x;return m.join('·');}).join(' ');}
+
+var DSKP=[
+[1,'Diri & Keluarga','👪',320,'mother~ibu~your female parent;father~bapa~your male parent;baby~bayi~a very young child;eye~mata~you see with this;hand~tangan~you hold things with this'],
+[2,'Sekolah & Haiwan','🏫',205,'book~buku~you read stories in it;pen~pen~a tool for writing;chair~kerusi~you sit on it;teacher~guru~a person who teaches;cat~kucing~a small animal;dog~anjing~a loyal pet;apple~epal~a round fruit;milk~susu~a white drink'],
+[3,'Cuaca & Hobi','⛅',190,'sunny~cerah~bright with sunlight;rainy~hujan~water from clouds;shirt~kemeja~clothing;shoes~kasut~you wear on feet;ball~bola~a round toy;kite~layang-layang~a flying toy'],
+[4,'Rutin & Alam','🩺',150,'breakfast~sarapan~first meal;doctor~doktor~treats sick people;house~rumah~where you live;tree~pokok~a tall plant;car~kereta~a road vehicle'],
+[5,'Teknologi & Kerja','💻',262,'computer~komputer~machine;camera~kamera~device for photos;engineer~jurutera~designs machines;farmer~petani~grows food;pilot~juruterbang~flies planes'],
+[6,'Nilai & Global','🎓',45,'courage~keberanian~being brave;honesty~kejujuran~telling truth;patience~kesabaran~staying calm;respect~hormat~treating politely;heart~jantung~feels emotions']
+];
+var SM1=[
+[0,'Friends','👋',320,'hello~helo~greeting;goodbye~selamat tinggal~farewell;one~satu~1;two~dua~2;red~merah~apple colour;blue~biru~sky colour'],
+[1,'At School','🏫',205,'pen~pen~ink tool;rubber~pemadam~removes marks;pencil~pensel~draws;book~buku~read;bag~beg~carries books;desk~meja~write on'],
+[2,"Let's Play",'🧸',45,'kite~layang-layang~flies;ball~bola~round toy;car~kereta~wheels;big~besar~large;small~kecil~little;new~baharu~recent'],
+[3,'Pet Show','🐸',150,'cat~kucing~meows;dog~anjing~barks;elephant~gajah~very big;frog~katak~jumps;duck~itik~swims;bird~burung~flies'],
+[4,'Lunchtime','🍽️',262,'apple~epal~red fruit;cake~kek~sweet;banana~pisang~yellow fruit;pizza~piza~flat food;bread~roti~flour food;juice~jus~fruit drink']
+];
+var SMX=[
+[2,[
+["My Day","⏰",25,"I {} at seven.","get up~bangun tidur~leave bed;wash~basuh~clean with water;brush~berus~clean teeth;get dressed~pakai baju~put clothes;go to school~pergi sekolah~travel;do homework~buat kerja sekolah~finish tasks",
+[["Routine","I ___ up at seven.","Bangun pukul 7.",["get","gets","getting","got"],0],["Routine","I ___ my teeth.","Gosok gigi.",["brush","brushes","brushed","brushing"],0],["Question","___ you watch TV?","Adakah awak tonton?",["Do","Does","Are","Is"],0],["Answer","Yes, I ___.","Ya.",["do","does","am","did"],0]]],
+["At the Zoo","🦓",150,"There is a {} here.","giraffe~zirafah~tall animal;monkey~monyet~climbs trees;penguin~penguin~swims;snake~ular~no legs;panda~panda~eats bamboo;duck~itik~quacks",
+[["There is","There ___ a giraffe.","Ada zirafah.",["is","are","were","be"],0],["There are","There ___ two pandas.","Ada dua panda.",["are","is","was","be"],0],["Can","A penguin ___ swim.","Boleh berenang.",["can","can't","is","has"],0],["Has got","___ it got a neck?","Ada leher?",["Has","Have","Is","Does"],0]]],
+["My Clothes","👕",205,"I'm wearing a {}.","trousers~seluar~for legs;shoes~kasut~on feet;coat~kot~warm jacket;cap~topi~hat with peak;shirt~kemeja~upper clothing",
+[["Wearing","I'm ___ a coat.","Memakai kot.",["wearing","wear","wore","wears"],0],["He","He's ___ a cap.","Memakai topi.",["wearing","wears","wear","wore"],0],["Question","What ___ you wearing?","Apa dipakai?",["are","is","do","does"],0],["Put","___ on your shoes.","Pakai kasut.",["Put","Take","Sit","Open"],0]]],
+["In the Town","🏙️",262,"The {} is near here.","bakery~kedai roti~sells bread;library~perpustakaan~books;museum~muzium~old things;cinema~pawagam~films;hospital~hospital~for sick people",
+[["Where","___ is the library?","Di mana perpustakaan?",["Where","What","Who","When"],0],["Next to","It's ___ to the bank.","Di sebelah bank.",["next","under","in","on"],0],["Is there","Is ___ a museum?","Ada muzium?",["there","here","it","that"],0],["Go","Go straight ___.","Jalan terus.",["on","in","at","of"],0]]],
+["Yummy Food","🍎",320,"I like {}.","bread~roti~flour food;rice~nasi~white grains;fish~ikan~from water;egg~telur~from hen;soup~sup~hot liquid;salad~salad~cold vegetables",
+[["Like","I ___ rice.","Suka nasi.",["like","likes","liking","liked"],0],["Negative","I ___ like soup.","Tak suka sup.",["don't","doesn't","am not","isn't"],0],["Some","Would you like ___ bread?","Mahukah roti?",["some","any","a","an"],0],["How many","How ___ eggs?","Berapa telur?",["many","much","long","old"],0]]],
+["Weather","🌦️",190,"It's {} today.","cloudy~mendung~clouds;snowy~bersalji~snow falling;hot~panas~very warm;cold~sejuk~very cool;wet~basah~water;dry~kering~no water",
+[["Weather","What's the weather ___?","Bagaimana cuaca?",["like","as","is","be"],0],["Today","It's ___ today.","Mendung.",["cloudy","cloud","clouds","clouding"],0],["Now","Look! It's ___.","Sedang hujan.",["raining","rain","rains","rained"],0],["Advice","___ your coat.","Pakai kot.",["Wear","Wears","Wearing","Wore"],0]]],
+["Jobs","👩‍🚒",0,"He works as a {}.","doctor~doktor~treats sick;nurse~jururawat~cares;teacher~guru~teaches;driver~pemandu~drives;baker~tukang roti~makes bread",
+[["Job","What ___ he do?","Apa pekerjaan?",["does","do","is","are"],0],["Article","He's ___ doctor.","Seorang doktor.",["a","an","the","some"],0],["Work","She ___ in hospital.","Bekerja di hospital.",["works","work","working","worked"],0],["Question","___ she work?","Adakah dia bekerja?",["Does","Do","Is","Are"],0]]],
+["Free Time","⚽",45,"I can {} well.","swim~berenang~move in water;dance~menari~move to music;sing~menyanyi~make music;paint~melukis~make picture;play~bermain~for fun",
+[["Can","I ___ swim well.","Boleh berenang.",["can","can't","am","do"],0],["Can't","I ___ dance.","Tak boleh.",["can't","can","don't","am not"],0],["Question","___ you sing?","Boleh nyanyi?",["Can","Do","Are","Is"],0],["Let's","Let's ___ a picture!","Mari lukis!",["paint","paints","painted","painting"],0]]],
+["Holidays","🏖️",195,"We saw the {}.","beach~pantai~sand by sea;sea~laut~big water;hotel~hotel~place to stay;tent~khemah~cloth shelter;boat~bot~on water",
+[["Was","I ___ at beach.","Di pantai semalam.",["was","were","is","am"],0],["Were","We ___ happy.","Sangat gembira.",["were","was","are","is"],0],["Where","Where ___ you?","Di mana awak?",["were","was","are","did"],0],["Describe","It ___ sunny.","Cuaca cerah.",["was","were","is","are"],0]]]
+]],
+[3,[
+["My Home","🏠",25,"There is a {} here.","stairs~tangga~steps;balcony~balkoni~platform;garage~garaj~for car;cupboard~almari~storage;mirror~cermin~reflection",
+[["There was","There ___ a mirror.","Ada cermin.",["was","were","are","be"],0],["There were","There ___ two stairs.","Ada dua tangga.",["were","was","is","be"],0],["Where","Where ___ the garage?","Di mana garaj?",["was","were","are","do"],0],["Position","At ___ the top.","Di bahagian atas.",["at","in","on","of"],0]]],
+["School Subjects","📐",205,"My favourite is {}.","Maths~Matematik~numbers;Science~Sains~nature;Art~Seni~pictures;Music~Muzik~sounds;English~Bahasa Inggeris~language",
+[["Favourite","What's your ___ subject?","Subjek kegemaran?",["favourite","favourites","favour","favouring"],0],["Good at","I'm good ___ Maths.","Pandai Matematik.",["at","in","on","of"],0],["Have","We ___ Science on Monday.","Ada Sains Isnin.",["have","has","having","had"],0],["Question","___ you like Art?","Suka Seni?",["Do","Does","Are","Is"],0]]],
+["Weekend Fun","🎡",320,"Yesterday I {}.","visit~melawat~go and see;play~bermain~for fun;help~membantu~make easier;watch~menonton~look at;cook~memasak~make food",
+[["Past","Yesterday I ___ grandma.","Melawat nenek.",["visited","visit","visits","visiting"],0],["Past","We ___ football.","Bermain bola.",["played","play","plays","playing"],0],["Did","___ you tidy room?","Mengemas bilik?",["Did","Do","Does","Was"],0],["Answer","Yes, I ___.","Ya.",["did","do","does","was"],0]]],
+["Food & Drink","🥤",150,"I'd like some {}.","noodles~mi~long pasta;cereal~bijirin~breakfast;honey~madu~from bees;jam~jem~fruit spread;butter~mentega~from cream",
+[["Some","There is ___ honey.","Ada madu.",["some","any","a","an"],0],["Any","There isn't ___ butter.","Tiada mentega.",["any","some","a","many"],0],["Much","How ___ juice?","Berapa jus?",["much","many","long","old"],0],["Many","How ___ noodles?","Berapa mi?",["many","much","long","far"],0]]],
+["Wild World","🌿",190,"The {} is beautiful.","desert~padang pasir~sandy;jungle~hutan tebal~thick forest;ocean~lautan~largest water;cave~gua~hollow in rock",
+[["Comparative","Ocean is ___ than lake.","Lebih besar.",["bigger","big","biggest","more big"],0],["Superlative","Desert is the ___.","Paling kering.",["driest","drier","dry","most dry"],0],["As...as","As dark ___ night.","Gelap seperti malam.",["as","than","like","so"],0],["Comparative","Cliff is ___ than hill.","Lebih tinggi.",["higher","high","highest","more high"],0]]],
+["Getting Around","🚌",45,"I go by {}.","bus~bas~for many people;car~kereta~small vehicle;boat~bot~on water;train~kereta api~on rails;plane~kapal terbang~in air",
+[["Going to","I'm ___ to take boat.","Akan naik bot.",["going","go","goes","gone"],0],["How","How do you ___ to school?","Bagaimana ke sekolah?",["come","comes","coming","came"],0],["By","We travel ___ bus.","Naik bas.",["by","on","in","at"],0],["Takes","It ___ ten minutes.","Ambil 10 minit.",["takes","take","taking","took"],0]]],
+["Around Town","🧭",262,"Visit the {}.","chemist~farmasi~medicine;cafe~kafe~drinks;bank~bank~keeps money;station~stesen~trains stop",
+[["Must","You ___ look left and right.","Mesti pandang.",["must","mustn't","can't","don't"],0],["Mustn't","You ___ run inside.","Jangan berlari.",["mustn't","must","can","should"],0],["Where","Excuse me, ___ is bank?","Di mana bank?",["where","what","who","when"],0],["Turn","Turn ___ at square.","Belok kiri.",["left","leave","leftly","leaving"],0]]],
+["Feel Better","❤️",0,"I've got a {}.","headache~sakit kepala~pain in head;toothache~sakit gigi~pain in tooth;cold~selesema~runny nose;cough~batuk~air pushed",
+[["Matter","What's the ___?","Apa masalahnya?",["matter","matters","mattering","mattered"],0],["Got","I've ___ a headache.","Sakit kepala.",["got","get","have","has"],0],["Should","You ___ see doctor.","Patut jumpa doktor.",["should","shouldn't","mustn't","don't"],0],["Shouldn't","You ___ eat sweets.","Jangan gula.",["shouldn't","should","must","do"],0]]],
+["Celebrations","🎊",190,"We always have a {}.","birthday~hari lahir~day born;wedding~perkahwinan~marriage;candle~lilin~wax light;present~hadiah~a gift",
+[["Always","We ___ sing.","Selalu menyanyi.",["always","never","not","don't"],0],["Never","She ___ arrives late.","Tidak pernah lewat.",["never","nevers","not","no"],0],["When","___ is your birthday?","Bila hari lahir?",["When","Where","Who","Why"],0],["Usually","We usually ___ presents.","Biasanya beri.",["give","gives","giving","gave"],0]]]
+]],
+[4,[
+["Daily Life","🕗",25,"I {} get up early.","usually~biasanya~most of time;sometimes~kadang-kadang~now and then;never~tidak pernah~at no time;always~sentiasa~every time;early~awal~before usual",
+[["Adverb","He ___ plays.","Biasanya bermain.",["usually","usual","use","using"],0],["Third person","She ___ up at six.","Bangun pukul 6.",["gets","get","getting","got"],0],["Often","How ___ swim?","Berapa kerap?",["often","many","much","long"],0],["Never","I'm ___ late.","Tidak pernah lewat.",["never","ever","always","not"],0]]],
+["Sport & Hobbies","🏅",150,"I enjoy {}.","football~bola sepak~sport;cycling~berbasikal~riding bike;karate~karate~martial art;reading~membaca~books;swimming~berenang~in water",
+[["Present perfect","I've ___ chess.","Telah main catur.",["played","play","plays","playing"],0],["Enjoy + ing","I enjoy ___ basketball.","Suka bermain.",["playing","play","plays","played"],0],["Good at","She's good at ___.","Pandai gimnastik.",["gymnastics","gymnastic","gymnast","gym"],0],["How long","How ___ trained?","Berapa lama?",["long","many","much","often"],0]]],
+["Inventions","💡",45,"The {} was invented.","wheel~roda~round part;engine~enjin~makes power;battery~bateri~stores electricity;printer~pencetak~puts text",
+[["Passive","The wheel ___ invented.","Roda dicipta.",["was","were","is","are"],0],["Who","Who ___ light bulb?","Siapa mencipta?",["invented","invent","invents","inventing"],0],["Made","It was ___ of metal.","Dibuat daripada logam.",["made","make","makes","making"],0],["Passive plural","Batteries ___ used.","Digunakan.",["are","is","was","be"],0]]],
+["Our Planet","🌍",190,"Protect the {}.","rainforest~hutan hujan~wet forest;drought~kemarau~no rain;flood~banjir~water covering;recycle~kitar semula~use again",
+[["Will","The ice ___ melt.","Ais akan cair.",["will","would","shall","is"],0],["If","If we recycle, we ___ waste less.","Kurang sisa.",["will","would","did","are"],0],["Must","We ___ save water.","Mesti jimat air.",["must","mustn't","can't","don't"],0],["Should","You ___ turn off lights.","Patut tutup.",["should","shouldn't","mustn't","won't"],0]]],
+["Travel","🧳",205,"Show your {}.","passport~pasport~for travel;suitcase~beg pakaian~for clothes;departure~berlepas~leaving;arrival~ketibaan~reaching",
+[["Past cont.","I ___ sleeping.","Sedang tidur.",["was","were","am","is"],0],["While","___ we waited.","Sementara menunggu.",["While","When","If","Because"],0],["When","We were eating ___ bus came.","Apabila bas tiba.",["when","while","if","so"],0],["Were","They ___ taking photos.","Sedang bergambar.",["were","was","are","is"],0]]],
+["Cultures","🎭",320,"The {} is our culture.","festival~perayaan~celebration;custom~adat~usual way;language~bahasa~words;flag~bendera~country symbol",
+[["Who","A guide is a person ___ shows.","Orang yang tunjuk.",["who","which","where","when"],0],["Which","A flag is a symbol ___ represents.","Lambang yang mewakili.",["which","who","where","whose"],0],["Where","A museum is a place ___ we see.","Tempat kita lihat.",["where","which","who","when"],0],["That","It's the song ___ we sing.","Lagu yang kita nyanyi.",["that","who","where","when"],0]]],
+["Keep Fit","🥗",150,"You need {}.","protein~protein~builds body;vitamins~vitamin~in fruit;exercise~senaman~keep fit;sleep~tidur~rest",
+[["If","If you eat well, you ___ feel strong.","Akan rasa kuat.",["will","would","did","are"],0],["Should","You ___ drink water.","Patut minum air.",["should","shouldn't","mustn't","won't"],0],["Need","You need ___ sleep.","Perlu tidur.",["to","for","of","at"],0],["Result","If skip meals, you ___ tired.","Akan letih.",["will feel","would feel","felt","feeling"],0]]],
+["Staying in Touch","📱",262,"I sent a {}.","message~mesej~short note;email~e-mel~letter by computer;chat~berbual~talk;signal~isyarat~connection",
+[["Ever","Have you ___ sent email?","Pernah hantar?",["ever","never","yet","already"],0],["Already","I've ___ replied.","Sudah balas.",["already","yet","ever","never"],0],["Yet","I haven't finished ___.","Belum selesai.",["yet","already","ever","just"],0],["Just","She has ___ called.","Baru hubungi.",["just","yet","ever","since"],0]]],
+["The Future","🚀",190,"We will use a {}.","robot~robot~machine;drone~dron~small flying;virtual~maya~by computer;chip~cip~electronic part",
+[["Will","Robots ___ clean.","Robot akan bersih.",["will","would","are","do"],0],["Won't","Cars ___ need petrol.","Tak perlu petrol.",["won't","will","don't","aren't"],0],["Might","It ___ rain tomorrow.","Mungkin hujan.",["might","must","shall","is"],0],["Think","I think people ___ live on Mars.","Akan tinggal.",["will","would","are","were"],0]]]
+]],
+[5,[
+["Who Am I?","🪞",320,"I am {}.","confident~yakin~sure of ability;curious~ingin tahu~want to learn;generous~pemurah~happy to share;honest~jujur~telling truth;brave~berani~not afraid",
+[["As","Describe myself ___ patient.","Sifatkan diri.",["as","like","for","to"],0],["Used to","I ___ to be shy.","Dahulu pemalu.",["used","use","uses","using"],0],["Who","She's the friend ___ helps.","Kawan yang bantu.",["who","which","where","whose"],0],["Adjective","A ___ person shares.","Pemurah kongsi.",["generous","generate","generously","generosity"],0]]],
+["School Life","🎓",205,"We have {}.","timetable~jadual waktu~lesson times;project~projek~work over weeks;exam~peperiksaan~formal test;uniform~pakaian seragam~same clothes",
+[["Been + ing","I've been ___ for two hours.","Telah belajar.",["studying","study","studied","studies"],0],["Since","We've been here ___ Monday.","Sejak Isnin.",["since","for","from","at"],0],["For","She's worked ___ three hours.","Selama 3 jam.",["for","since","from","at"],0],["Have","How long ___ you waited?","Berapa lama?",["have","has","are","did"],0]]],
+["Science Lab","🔬",150,"The {} shows results.","experiment~eksperimen~a test;hypothesis~hipotesis~idea to test;data~data~facts collected;microscope~mikroskop~sees tiny",
+[["Is","The data ___ recorded.","Data direkod.",["is","are","was","be"],0],["Was","The result ___ written.","Ditulis pasukan.",["was","were","is","be"],0],["Used","A microscope is ___ to see cells.","Digunakan.",["used","use","using","uses"],0],["Called","This ___ a reaction.","Dipanggil.",["is called","calls","calling","called"],0]]],
+["Wild Weather","🌪️",190,"The {} hit the village.","earthquake~gempa bumi~shaking;tsunami~tsunami~huge wave;hurricane~taufan~rotating storm;drought~kemarau~no rain",
+[["Were","We ___ sleeping.","Sedang tidur.",["were","was","are","is"],0],["When","The tree fell ___ storm hit.","Apabila ribut.",["when","while","if","so"],0],["While","___ it rained, we stayed in.","Ketika hujan.",["While","When","Because","If"],0],["Went","The lights ___ out.","Lampu padam.",["went","go","goes","going"],0]]],
+["Money Matters","💰",45,"Save your {}.","budget~bajet~spending plan;savings~simpanan~money kept;price~harga~what costs;discount~diskaun~lower price",
+[["Would","If I had money, I ___ save it.","Akan simpan.",["would","will","did","am"],0],["Were","If I ___ you, I'd compare.","Jika saya awak.",["were","was","am","be"],0],["Choose","I'd ___ the cheaper one.","Pilih yang murah.",["choose","chose","chosen","choosing"],0],["Wish","I wish I ___ more savings.","Harap ada lebih.",["had","have","has","having"],0]]],
+["Media","📺",262,"I read the {}.","headline~tajuk berita~news title;article~artikel~piece of writing;advert~iklan~notice that sells;podcast~podcast~audio show",
+[["Was","She said she ___ tired.","Dia kata letih.",["was","is","are","be"],0],["Told","He ___ me the news.","Beritahu saya.",["told","said","spoke","talked"],0],["If","She asked ___ I liked it.","Tanya sama ada.",["if","that","what","which"],0],["Is","They say it ___ good.","Kata ia bagus.",["is","was","were","be"],0]]],
+["Champions","🏆",150,"The {} blew the whistle.","coach~jurulatih~trains team;referee~pengadil~judge in match;tournament~kejohanan~find winner;medal~pingat~metal award",
+[["Must","He ___ be fit.","Pasti cergas.",["must","might","can't","mustn't"],0],["Might","She ___ win.","Mungkin menang.",["might","must","can't","will not"],0],["Can't","That ___ be referee.","Bukan pengadil.",["can't","must","might","should"],0],["Won","Our team won the ___.","Menang kejohanan.",["tournament","tournaments","tour","tourney"],0]]],
+["One World","🤝",190,"We support the {}.","charity~kebajikan~helps people;volunteer~sukarelawan~no pay;fairness~keadilan~treating equal;rights~hak~what all should have",
+[["To","I want ___ help.","Mahu bantu.",["to","for","of","at"],0],["Ing","I enjoy ___ others.","Suka bantu.",["helping","help","helps","helped"],0],["Ing","She's interested in ___.","Berminat sukarela.",["volunteering","volunteer","volunteers","volunteered"],0],["Ing","He's good at ___ money.","Pandai kumpul wang.",["raising","raise","raises","raised"],0]]],
+["Dream Jobs","🛠️",25,"I hope to be an {}.","architect~arkitek~designs buildings;surgeon~pakar bedah~operates;journalist~wartawan~writes news;programmer~pengatur cara~writes code",
+[["Going","I'm ___ to study medicine.","Akan belajar.",["going","go","goes","gone"],0],["To be","I hope ___ an architect.","Harap jadi arkitek.",["to be","being","be","been"],0],["To study","She plans ___ abroad.","Rancang belajar.",["to study","studying","study","studied"],0],["Will","I ___ work hard.","Akan usaha.",["will","would","am","do"],0]]]
+]],
+[6,[
+["Me & Others","🧠",320,"{} builds a team.","empathy~empati~understanding feelings;resilience~daya tahan~recovering;identity~identiti~who you are;loyalty~kesetiaan~staying faithful",
+[["Were","I wish I ___ more patient.","Harap lebih sabar.",["were","am","was being","be"],0],["Were","If only I ___ braver.","Kalaulah berani.",["were","am","is","be"],0],["Rather","I'd rather ___ than argue.","Lebih suka dengar.",["listen","listening","listened","listens"],0],["Noun","Her ___ helped class.","Empatinya bantu.",["empathy","empathic","empathise","empathetic"],0]]],
+["Learning","📚",205,"Good {} needs practice.","knowledge~pengetahuan~what you know;skill~kemahiran~doing well;memory~ingatan~ability to remember;progress~kemajuan~getting better",
+[["Had","He said he ___ finished.","Kata sudah selesai.",["had","has","have","having"],0],["Was","She told me she ___ tired.","Beritahu letih.",["was","is","are","be"],0],["Was","He asked if I ___ ready.","Tanya bersedia.",["was","am","are","be"],0],["Would","They said they ___ come.","Kata akan datang.",["would","will","shall","are"],0]]],
+["Big Ideas","🧪",45,"The {} changed things.","innovation~inovasi~new useful idea;prototype~prototaip~first model;patent~paten~right over invention;breakthrough~penemuan besar~important step",
+[["Has","A chip ___ been invented.","Telah dicipta.",["has","have","is","was"],0],["Was","The model ___ being tested.","Sedang diuji.",["was","were","is","be"],0],["By","AI stands ___ intelligence.","AI bermaksud.",["for","from","of","at"],0],["Made","Prototype was ___ by students.","Dibuat oleh murid.",["made","make","makes","making"],0]]],
+["Sustainability","🌱",150,"We must {}.","conserve~pelihara~protect;reduce~kurangkan~use less;reuse~guna semula~use again;recycle~kitar semula~use materials again",
+[["Must","We ___ save water.","Mesti jimat.",["must","mustn't","can't","don't"],0],["Should","You ___ turn off.","Patut tutup.",["should","shouldn't","mustn't","won't"],0],["Can","We ___ use less.","Boleh kurangkan.",["can","can't","could","must"],0],["Need","We ___ to act.","Perlu bertindak.",["need","needs","needing","needed"],0]]],
+["Technology","💻",262,"{} is changing the world.","AI~AI~artificial intelligence;robotics~robotik~robots;biotechnology~bioteknologi~with living things;nanotechnology~nanoteknologi~at tiny scale",
+[["Is","AI ___ becoming common.","AI menjadi biasa.",["is","are","was","were"],0],["Has","It ___ advanced quickly.","Telah maju.",["has","have","is","was"],0],["Will","Robots ___ help us.","Robot akan bantu.",["will","would","are","do"],0],["Are","These technologies ___ new.","Teknologi baru.",["are","is","was","were"],0]]],
+["Global Citizens","🌍",190,"We are {}.","citizens~warganegara~people of country;responsible~bertanggungjawab~do duty;diverse~pelbagai~different;united~bersatu~together",
+[["Are","We ___ global citizens.","Kita warganegara global.",["are","is","was","were"],0],["Being","We enjoy ___ diverse.","Suka pelbagai.",["being","be","been","was"],0],["Should","We ___ help others.","Patut bantu lain.",["should","shouldn't","mustn't","won't"],0],["Can","Anyone ___ make a difference.","Sesiapa boleh ubah.",["can","could","will","shall"],0]]],
+["Leadership","👑",45,"A good leader {}.","listens~mendengar~hear carefully;inspires~inspirasi~give hope;decides~membuat keputusan~make choices;supports~menyokong~help others",
+[["Listens","A leader ___ carefully.","Dengar dengan teliti.",["listens","listen","listening","listened"],0],["Inspires","She ___ her team.","Inspirasi pasukan.",["inspires","inspire","inspired","inspiring"],0],["Decides","He ___ quickly.","Buat keputusan cepat.",["decides","decide","deciding","decided"],0],["Supports","They ___ each other.","Sokong satu sama lain.",["support","supports","supporting","supported"],0]]],
+["Values","💎",320,"We show {}.","respect~hormat~treat politely;honesty~kejujuran~tell truth;kindness~kebaikan~be nice;fairness~keadilan~equal",
+[["Show","We ___ respect.","Kita tunjuk hormat.",["show","shows","showing","showed"],0],["Value","We ___ honesty.","Kita hargai kejujuran.",["value","values","valued","valuing"],0],["Practice","We ___ kindness.","Kita amal kebaikan.",["practice","practices","practiced","practicing"],0],["Believe","We ___ in fairness.","Kita percaya keadilan.",["believe","believes","believed","believing"],0]]],
+["Future","🚀",25,"Tomorrow will bring {}.","opportunities~peluang~chances;challenges~cabaran~difficulties;growth~pertumbuhan~getting better;success~kejayaan~achieving goals",
+[["Will","Tomorrow ___ bring chances.","Esok bawa peluang.",["will","would","are","do"],0],["Brings","Hard work ___ success.","Kerja keras bawa kejayaan.",["brings","bring","bringing","brought"],0],["Needs","Success ___ effort.","Kejayaan perlukan usaha.",["needs","need","needing","needed"],0],["Grows","Confidence ___ with practice.","Keyakinan tumbuh.",["grows","grow","growing","grew"],0]]]
+]]
+];
+
+/* ===== APPLICATION STATE ===== */
+var UNITS=[];
+DSKP.forEach(function(u){UNITS.push({src:'DSKP',year:u[0],title:u[1],icon:u[2],hue:u[3],vocab:u[4]});});
+SM1.forEach(function(u){UNITS.push({src:'Super Minds 1',year:1,title:u[1],icon:u[2],hue:u[3],vocab:u[4]});});
+SMX.forEach(function(y){y[1].forEach(function(u){UNITS.push({src:'Super Minds '+y[0],year:y[0],title:u[0],icon:u[1],hue:u[2],vocab:u[5],qs:u[6]});});});
+function words(v){return String(v||'').split(';').map(function(s){var p=s.split('~');return{en:p[0]||'',ms:p[1]||'',def:p[2]||''};}).filter(function(w){return w.en;});}
+function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+function toast(msg,ic){var el=document.createElement('div');el.className='to';el.innerHTML='<span class="ic" style="background:#EDE9FE;color:#5B4FD6">'+ic+'</span><span>'+esc(msg)+'</span>';$('#tl').appendChild(el);setTimeout(function(){el.style.transition='.3s';el.style.opacity='0';setTimeout(function(){el.remove();},300);},2500);}
+var ST={unit:-1,mode:'',idx:0,flip:false,score:0,total:0,matched:0,typed:'',ans:null};
+
+/* ===== HOME ===== */
+function home(){
+ST.unit=-1;ST.mode='';
+var h='<div style="max-width:1120px;margin:0 auto;padding:18px 14px 60px"><div class="hi"><i>📚</i><div><b>DSKP English + Super Minds 1–6</b><small>'+UNITS.length+' unit · Tahun 1–6 · Pilih unit untuk mula</small></div></div>';
+h+='<div class="card" style="margin-bottom:16px"><h2>🏫 Kurikulum DSKP</h2><div class="grid">';
+UNITS.forEach(function(u,i){if(u.src==='DSKP')h+='<button class="ls" data-i="'+i+'"><span class="cnt">T'+u.year+'</span><h3>'+u.icon+' '+esc(u.title)+'</h3><p>'+words(u.vocab).length+' perkataan</p><div class="foot"><span class="tag" style="background:hsl('+u.hue+' 80% 94%);color:hsl('+u.hue+' 55% 38%)">DSKP</span></div></button>';});
+h+='</div></div>';
+for(var y=1;y<=6;y++){
+var units=UNITS.filter(function(u){return u.year===y && u.src!=='DSKP';});
+if(units.length){
+h+='<div class="card" style="margin-bottom:16px"><h2>🌟 Super Minds Tahun '+y+'</h2><div class="grid">';
+units.forEach(function(u){var i=UNITS.indexOf(u);h+='<button class="ls" data-i="'+i+'"><span class="cnt">'+words(u.vocab).length+'</span><h3>'+u.icon+' '+esc(u.title)+'</h3><p>'+(u.qs?u.qs.length+' soalan kuiz':'Kad imbas sahaja')+'</p><div class="foot"><span class="tag" style="background:hsl('+u.hue+' 80% 94%);color:hsl('+u.hue+' 55% 38%)">SM'+y+'</span></div></button>';});
+h+='</div></div>';
+}}
+h+='</div>';
+app.innerHTML=h;
+app.querySelectorAll('.ls').forEach(function(b){b.onclick=function(){pick(+b.dataset.i);};});
+}
+function pick(i){
+ST.unit=i;ST.mode='menu';
+var u=UNITS[i],w=words(u.vocab);
+var h='<div class="study"><div class="sh"><div class="shin"><button class="rnd" id="bk">←</button><div class="t"><b>'+u.icon+' '+esc(u.title)+'</b><small>'+esc(u.src)+' · Tahun '+u.year+'</small></div><span class="cnt">'+w.length+'</span></div></div>';
+h+='<div class="sb" style="gap:13px"><div style="text-align:center;padding:14px 0 4px"><div style="font-family:var(--fd);font-size:clamp(22px,5vw,28px);font-weight:800">Pilih mod pembelajaran</div><div style="color:var(--mu);font-weight:600;margin-top:4px">7 mod tersedia untuk unit ini</div></div>';
+var modes=[
+{id:'flash',ic:'🃏',nm:'Kad Imbas',d:'Gambar 3D + suku kata + sebut',cl:'#EFEBFD'},
+{id:'quiz',ic:'🎯',nm:'Kuiz',d:'Pilih jawapan betul (4 pilihan)',cl:'#FFE9F0'},
+{id:'match',ic:'🧩',nm:'Padanan',d:'Padankan gambar dengan perkataan',cl:'#FFF0E1'},
+{id:'spell',ic:'✏️',nm:'Ejaan',d:'Taip perkataan berdasarkan maksud',cl:'#E6F3FE'},
+{id:'listen',ic:'🎧',nm:'Dengar',d:'Dengar & pilih perkataan betul',cl:'#FFF5DF'},
+{id:'jumble',ic:'🔤',nm:'Susun Huruf',d:'Susun huruf jadi perkataan',cl:'#EDE9FE'},
+{id:'sent',ic:'🧱',nm:'Bina Ayat',d:'Lengkapkan ayat',cl:'#E1F7EF'}
+];
+h+='<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">';
+modes.forEach(function(m){
+var dis=(m.id==='quiz'||m.id==='sent')&&!u.qs;
+h+='<button class="ls" data-m="'+m.id+'" '+(dis?'disabled style="opacity:.4;pointer-events:none"':'')+'><div style="font-size:32px;margin-bottom:4px">'+m.ic+'</div><h3>'+m.nm+'</h3><p>'+m.d+'</p><div class="foot"><span class="tag" style="background:'+m.cl+'">Klik</span></div></button>';
+});
+h+='</div></div></div>';
+app.innerHTML=h;
+$('#bk').onclick=home;
+app.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){startMode(b.dataset.m);};});
+}
+
+/* ===== MODE STARTERS ===== */
+function startMode(m){
+ST.mode=m;ST.idx=0;ST.flip=false;ST.score=0;ST.total=0;ST.matched=0;ST.typed='';ST.ans=null;
+if(m==='flash')flashMode();
+else if(m==='quiz')quizMode();
+else if(m==='match')matchMode();
+else if(m==='spell')spellMode();
+else if(m==='listen')listenMode();
+else if(m==='jumble')jumbleMode();
+else if(m==='sent')sentMode();
+}
+function modeHead(){
+var u=UNITS[ST.unit],w=words(u.vocab);
+return '<div class="study"><div class="sh"><div class="shin"><button class="rnd" id="bk">←</button><div class="t"><b>'+u.icon+' '+esc(u.title)+'</b><small>'+ST.mode.toUpperCase()+'</small></div><span class="cnt">'+(ST.idx+1)+'/'+w.length+'</span></div><div class="pg"><div class="t"><i style="width:'+((ST.idx+1)/w.length*100)+'%"></i></div></div></div><div class="sb">';
+}
+function modeFoot(){return '</div></div>';}
+function bindBack(fn){$('#bk').onclick=fn||function(){pick(ST.unit);};}
+
+/* ===== FLASHCARD MODE ===== */
+function flashMode(){
+var u=UNITS[ST.unit],ws=words(u.vocab),w=ws[ST.idx];
+var h=modeHead();
+h+='<div class="stage"><div class="ring"></div>'+scene(w.en,220)+'</div>';
+h+='<div class="fz"><div class="fcard'+(ST.flip?' fl':'')+'" id="fc"><div class="face f"><span class="lab">English</span><div class="w">'+esc(w.en)+'</div><div class="syl"><b>'+esc(sylOf(w.en))+'</b></div><span class="lab">ketik kad untuk maksud</span></div><div class="face b"><span class="lab">Bahasa Melayu</span><div class="w">'+esc(w.ms)+'</div><div class="ex">'+esc(w.def)+'</div></div></div></div>';
+h+='<div class="ar"><button class="btn bs" id="pv"'+(ST.idx===0?' disabled':'')+'>← Sebelum</button><button class="btn bv" id="sp">🔊 Sebut</button><button class="btn bp" id="nx">'+(ST.idx===ws.length-1?'✓ Tamat':'Seterusnya →')+'</button></div>';
+h+='<div class="hint">Ketik kad untuk terbalik · 🔊 dengar sebutan</div>';
+h+=modeFoot();
+app.innerHTML=h;
+bindBack();
+$('#fc').onclick=function(){ST.flip=!ST.flip;$('#fc').classList.toggle('fl',ST.flip);};
+$('#sp').onclick=function(){speak(w.en);};
+$('#pv').onclick=function(){if(ST.idx>0){ST.idx--;ST.flip=false;flashMode();}};
+$('#nx').onclick=function(){if(ST.idx<ws.length-1){ST.idx++;ST.flip=false;flashMode();}else{done();}};
+}
+
+/* ===== QUIZ MODE ===== */
+function quizMode(){
+var u=UNITS[ST.unit];if(!u.qs){toast('Tiada soalan untuk unit ini','ℹ️');pick(ST.unit);return;}
+var q=u.qs[ST.idx];
+var h=modeHead();
+h+='<div style="text-align:center;font-family:var(--fd);font-size:clamp(20px,4.5vw,28px);font-weight:800;margin:10px 0">'+esc(q[0])+'</div>';
+h+='<div class="sent">'+esc(q[1]).replace('___','<u>&nbsp;&nbsp;&nbsp;&nbsp;</u>')+'</div>';
+h+='<div style="text-align:center;color:var(--mu);font-weight:600;font-size:12.5px;margin-bottom:12px">'+esc(q[2])+'</div>';
+h+='<div class="opts">';
+q[3].forEach(function(o,k){h+='<button class="op" data-k="'+k+'"><span class="k">'+String.fromCharCode(65+k)+'</span>'+esc(o)+'</button>';});
+h+='</div><div class="fb" id="fb"></div>';
+h+='<div class="ar"><button class="btn bp" id="nx" style="display:none">'+(ST.idx===u.qs.length-1?'✓ Lihat Skor':'Soalan Seterusnya →')+'</button></div>';
+h+=modeFoot();
+app.innerHTML=h;
+bindBack();
+var answered=false;ST.total++;
+app.querySelectorAll('.op').forEach(function(b){b.onclick=function(){
+if(answered)return;answered=true;
+var k=+b.dataset.k,ok=(k===q[4]);
+b.classList.add(ok?'good':'bad');
+if(!ok)app.querySelectorAll('.op')[q[4]].classList.add('good');
+if(ok){ST.score++;$('#fb').textContent='✓ Betul!';$('#fb').className='fb ok';}
+else{$('#fb').textContent='✗ Salah. Jawapan: '+q[3][q[4]];'#fb'.className='fb no';}
+$('#nx').style.display='inline-flex';
+};});
+$('#nx').onclick=function(){if(ST.idx<u.qs.length-1){ST.idx++;quizMode();}else{done(true);}};
+}
+
+/* ===== MATCH MODE ===== */
+function matchMode(){
+var u=UNITS[ST.unit],ws=shf(words(u.vocab)).slice(0,6);
+var pairs=ws.map(function(w,i){return{i:i,en:w.en,ms:w.ms};});
+var lefts=shf(pairs.slice()),rights=shf(pairs.slice());
+var pickedL=null,pickedR=null,matched=new Set();
+var h=modeHead();
+h+='<div style="text-align:center;font-family:var(--fd);font-size:18px;font-weight:800;margin:10px 0">Padankan perkataan dengan maksud</div>';
+h+='<div class="mgrid" style="grid-template-columns:1fr 1fr;gap:13px">';
+h+='<div style="display:flex;flex-direction:column;gap:9px">';
+lefts.forEach(function(p){h+='<button class="mt" data-side="L" data-i="'+p.i+'" style="min-height:64px">'+esc(p.en)+'</button>';});
+h+='</div><div style="display:flex;flex-direction:column;gap:9px">';
+rights.forEach(function(p){h+='<button class="mt" data-side="R" data-i="'+p.i+'" style="min-height:64px;background:var(--pes);color:var(--pe2)">'+esc(p.ms)+'</button>';});
+h+='</div></div>';
+h+='<div class="fb" id="fb" style="margin-top:16px">Pilih satu dari setiap sisi</div>';
+h+=modeFoot();
+app.innerHTML=h;
+bindBack();
+function upd(){
+app.querySelectorAll('.mt').forEach(function(b){
+var s=b.dataset.side,i=+b.dataset.i;
+b.classList.remove('sel','bad');
+if(matched.has(i)){b.classList.add('sel');b.style.opacity='.35';b.style.pointerEvents='none';}
+else if((s==='L'&&pickedL===i)||(s==='R'&&pickedR===i))b.classList.add('sel');
+});}
+function check(){
+if(pickedL!==null&&pickedR!==null){
+if(pickedL===pickedR){matched.add(pickedL);ST.matched++;toast('✓ Padanan betul!','✓');if(matched.size===pairs.length){setTimeout(function(){done();},600);}}
+else{$('#fb').textContent='✗ Cuba lagi';$('#fb').className='fb no';
+app.querySelectorAll('.mt.sel').forEach(function(b){b.classList.add('bad');});
+setTimeout(function(){app.querySelectorAll('.mt').forEach(function(b){b.classList.remove('bad');});},400);
+}
+pickedL=null;pickedR=null;upd();
+}}
+app.querySelectorAll('.mt').forEach(function(b){b.onclick=function(){
+var s=b.dataset.side,i=+b.dataset.i;
+if(matched.has(i))return;
+if(s==='L')pickedL=i;else pickedR=i;
+upd();check();
+};});
+}
+
+/* ===== SPELL MODE ===== */
+function spellMode(){
+var u=UNITS[ST.unit],ws=words(u.vocab),w=ws[ST.idx];
+var h=modeHead();
+h+='<div class="stage"><div class="ring"></div>'+scene(w.en,220)+'</div>';
+h+='<div style="text-align:center;font-family:var(--fd);font-size:18px;font-weight:800;margin:4px 0">Eja perkataan ini</div>';
+h+='<div style="text-align:center;color:var(--mu);font-weight:600;margin-bottom:12px">'+esc(w.ms)+' — <em>'+esc(w.def)+'</em></div>';
+h+='<div class="sf"><input class="inp" id="ti" placeholder="Taip di sini..." autocomplete="off" autofocus></div>';
+h+='<div class="fb" id="fb"></div>';
+h+='<div class="ar"><button class="btn bs" id="ht">💡 Hint</button><button class="btn bp" id="ck">Semak</button></div>';
+h+=modeFoot();
+app.innerHTML=h;
+bindBack();
+var ti=$('#ti');ti.focus();
+$('#ht').onclick=function(){ST.total++;var ans=w.en;$('#fb').textContent='💡 '+ans.charAt(0)+ans.charAt(1)+'... ('+ans.length+' huruf)';$('#fb').className='fb';};
+$('#ck').onclick=function(){
+var v=ti.value.trim().toLowerCase();
+if(v===w.en.toLowerCase()){ST.score++;ST.total++;$('#fb').textContent='✓ Betul!';$('#fb').className='fb ok';
+setTimeout(function(){if(ST.idx<ws.length-1){ST.idx++;spellMode();}else{done(true);}},800);
+}else{$('#fb').textContent='✗ Cuba lagi. Jawapan: '+w.en;$('#fb').className='fb no';ST.total++;}
+};
+ti.onkeydown=function(e){if(e.key==='Enter')$('#ck').click();};
+}
+
+/* ===== LISTEN MODE ===== */
+function listenMode(){
+var u=UNITS[ST.unit],ws=words(u.vocab),w=ws[ST.idx];
+var opts=[w];var pool=ws.filter(function(x){return x.en!==w.en;});pool=shf(pool).slice(0,3);opts=opts.concat(pool);opts=shf(opts);
+var h=modeHead();
+h+='<div style="text-align:center;font-family:var(--fd);font-size:18px;font-weight:800;margin:10px 0">Dengar & pilih perkataan betul</div>';
+h+='<div style="text-align:center"><button class="btn bv" id="sp" style="height:80px;width:80px;border-radius:50%;font-size:40px">🔊</button><div style="color:var(--mu);font-weight:600;margin-top:8px">Ketik untuk dengar</div></div>';
+h+='<div class="opts" style="margin-top:20px">';
+opts.forEach(function(o,k){h+='<button class="op" data-k="'+k+'"><span class="k">'+String.fromCharCode(65+k)+'</span>'+esc(o.en)+'</button>';});
+h+='</div><div class="fb" id="fb"></div>';
+h+='<div class="ar"><button class="btn bp" id="nx" style="display:none">'+(ST.idx===ws.length-1?'✓ Tamat':'Seterusnya →')+'</button></div>';
+h+=modeFoot();
+app.innerHTML=h;
+bindBack();
+$('#sp').onclick=function(){speak(w.en);};setTimeout(function(){speak(w.en);},300);
+var correctIdx=opts.indexOf(w),answered=false;ST.total++;
+app.querySelectorAll('.op').forEach(function(b){b.onclick=function(){
+if(answered)return;answered=true;
+var k=+b.dataset.k,ok=(k===correctIdx);
+b.classList.add(ok?'good':'bad');
+if(!ok)app.querySelectorAll('.op')[correctIdx].classList.add('good');
+if(ok){ST.score++;$('#fb').textContent='✓ Betul!';$('#fb').className='fb ok';}
+else{$('#fb').textContent='✗ Salah. Jawapan: '+w.en;$('#fb').className='fb no';}
+$('#nx').style.display='inline-flex';
+};});
+$('#nx').onclick=function(){if(ST.idx<ws.length-1){ST.idx++;listenMode();}else{done(true);}};
+}
+
+/* ===== JUMBLE MODE ===== */
+function jumbleMode(){
+var u=UNITS[ST.unit],ws=words(u.vocab),w=ws[ST.idx];
+var letters=shf(w.en.toLowerCase().replace(/[^a-z]/g,'').split(''));
+var placed=new Array(w.en.replace(/[^a-z]/gi,'').length).fill(null);
+var used=new Array(letters.length).fill(false);
+var h=modeHead();
+h+='<div style="text-align:center;font-family:var(--fd);font-size:18px;font-weight:800;margin:4px 0">Susun huruf</div>';
+h+='<div style="text-align:center;color:var(--mu);font-weight:600;margin-bottom:12px">'+esc(w.ms)+' — <em>'+esc(w.def)+'</em></div>';
+h+='<div class="ja" id="ans"></div>';
+h+='<div class="jp" id="let"></div>';
+h+='<div class="fb" id="fb"></div>';
+h+='<div class="ar"><button class="btn bs" id="rs">🔄 Set semula</button><button class="btn bp" id="ck">Semak</button></div>';
+h+=modeFoot();
+app.innerHTML=h;
+bindBack();
+function render(){
+var ans=$('#ans'),let=$('#let');
+ans.innerHTML='';let.innerHTML='';
+placed.forEach(function(c,k){
+var b=document.createElement('button');b.className='jt '+(c?'a':'p');
+b.textContent=c||' ';b.onclick=function(){if(c){placed[k]=null;used[c.idx]=false;render();}};
+ans.appendChild(b);
+});
+letters.forEach(function(c,k){
+if(used[k])return;
+var b=document.createElement('button');b.className='jt p';b.textContent=c;
+b.onclick=function(){var empty=placed.findIndex(function(x){return !x;});if(empty>=0){placed[empty]={ch:c,idx:k};used[k]=true;render();}};
+let.appendChild(b);
+});
+}
+render();
+$('#rs').onclick=function(){placed=new Array(placed.length).fill(null);used=new Array(letters.length).fill(false);$('#fb').textContent='';$('#fb').className='fb';render();};
+$('#ck').onclick=function(){
+var ans=placed.map(function(p){return p?p.ch:'';}).join('');
+var cor=w.en.toLowerCase().replace(/[^a-z]/g,'');
+if(ans===cor){ST.score++;ST.total++;$('#fb').textContent='✓ Betul! '+w.en;$('#fb').className='fb ok';
+setTimeout(function(){if(ST.idx<ws.length-1){ST.idx++;jumbleMode();}else{done(true);}},1000);
+}else{$('#fb').textContent='✗ Cuba lagi';$('#fb').className='fb no';ST.total++;}
+};
+}
+
+/* ===== SENTENCE MODE ===== */
+function sentMode(){
+var u=UNITS[ST.unit];if(!u.qs){toast('Tiada soalan','ℹ️');pick(ST.unit);return;}
+var q=u.qs[ST.idx];
+var h=modeHead();
+h+='<div style="text-align:center;font-family:var(--fd);font-size:18px;font-weight:800;margin:10px 0">Lengkapkan ayat</div>';
+h+='<div class="sent">'+esc(q[1]).replace('___','<u id="bl">???</u>')+'</div>';
+h+='<div style="text-align:center;color:var(--mu);font-weight:600;font-size:12.5px;margin-bottom:12px">'+esc(q[2])+'</div>';
+h+='<div class="opts">';
+q[3].forEach(function(o,k){h+='<button class="op" data-k="'+k+'"><span class="k">'+String.fromCharCode(65+k)+'</span>'+esc(o)+'</button>';});
+h+='</div><div class="fb" id="fb"></div>';
+h+='<div class="ar"><button class="btn bp" id="nx" style="display:none">'+(ST.idx===u.qs.length-1?'✓ Lihat Skor':'Ayat Seterusnya →')+'</button></div>';
+h+=modeFoot();
+app.innerHTML=h;
+bindBack();
+var answered=false;ST.total++;
+app.querySelectorAll('.op').forEach(function(b){b.onclick=function(){
+if(answered)return;answered=true;
+var k=+b.dataset.k,ok=(k===q[4]);
+b.classList.add(ok?'good':'bad');
+$('#bl').textContent=q[3][k];
+if(!ok)app.querySelectorAll('.op')[q[4]].classList.add('good');
+if(ok){ST.score++;$('#fb').textContent='✓ Betul!';$('#fb').className='fb ok';}
+else{$('#fb').textContent='✗ Jawapan: '+q[3][q[4]];$('#fb').className='fb no';}
+$('#nx').style.display='inline-flex';
+};});
+$('#nx').onclick=function(){if(ST.idx<u.qs.length-1){ST.idx++;sentMode();}else{done(true);}};
+}
+
+/* ===== DONE SCREEN ===== */
+function done(isScore){
+var u=UNITS[ST.unit];
+var pct=isScore&&ST.total>0?Math.round(ST.score/ST.total*100):100;
+var emoji=pct>=80?'🏆':pct>=50?'⭐':'💪';
+var msg=pct>=80?'Cemerlang!':pct>=50?'Bagus, teruskan!':'Jangan putus asa, cuba lagi!';
+var h='<div class="study"><div class="sh"><div class="shin"><button class="rnd" id="bk">←</button><div class="t"><b>Selesai!</b><small>'+esc(u.title)+'</small></div></div></div>';
+h+='<div class="sb sum">';
+h+='<div style="font-size:80px;margin-bottom:8px">'+emoji+'</div>';
+h+='<h1>'+msg+'</h1>';
+if(isScore)h+='<div class="ss">'+ST.score+' / '+ST.total+' betul ('+pct+'%)</div>';
+else h+='<div class="ss">Anda telah menyiapkan '+words(u.vocab).length+' perkataan</div>';
+h+='<div class="ar" style="margin-top:24px"><button class="btn bs" id="ag">🔄 Cuba Lagi</button><button class="btn bp" id="hm">🏠 Menu Utama</button></div>';
+h+='</div></div>';
+app.innerHTML=h;
+$('#bk').onclick=home;
+$('#ag').onclick=function(){startMode(ST.mode);};
+$('#hm').onclick=home;
+}
+
+home();
+})();
+</script>
+</body>
+</html>

@@ -243,7 +243,7 @@ export function ClassroomView({
                   .map((id) => allDecks.find((d) => d.id === id))
                   .filter((d): d is Deck => Boolean(d))
                   .map((deck) => {
-                    const art = getDeckPixarArtwork(deck.id, deck.year);
+                    const art = getDeckPixarArtwork(deck.id, deck.year, deck.title);
                     return (
                       <button
                         key={deck.id}
@@ -253,6 +253,7 @@ export function ClassroomView({
                       >
                         <PixarIllustration
                           src={art.src}
+                          svgKey={art.svgKey}
                           alt={art.alt}
                           fallbackEmoji={deck.icon}
                           className="h-11 w-14 shrink-0 rounded-[14px] border border-white shadow-xs"

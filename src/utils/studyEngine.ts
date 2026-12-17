@@ -1,10 +1,13 @@
 import type {
+  CurriculumSource,
   Deck,
   DeckStatusFilter,
   DeckSortOption,
   MatchTile,
   ProfileProgress,
   QuizQuestion,
+  SentenceQuestion,
+  StudyMode,
   VocabWord,
   WordDelta,
   YearLevel,
@@ -89,6 +92,7 @@ export function filterAndSortDecks(
   progress: ProfileProgress,
   opts: {
     year: YearLevel | 'all' | 'custom';
+    curriculum?: 'all' | CurriculumSource;
     query: string;
     status: DeckStatusFilter;
     sort: DeckSortOption;
@@ -100,6 +104,11 @@ export function filterAndSortDecks(
     if (opts.year === 'custom' && !deck.isCustom) return false;
     if (typeof opts.year === 'number' && deck.year !== opts.year) return false;
 
+    if (opts.curriculum && opts.curriculum !== 'all') {
+      const deckSource: CurriculumSource = deck.curriculum ?? 'DSKP';
+      if (deckSource !== opts.curriculum) return false;
+    }
+
     if (opts.status !== 'all') {
       const stats = getDeckStats(deck, progress);
       if (stats.status !== opts.status) return false;
@@ -110,6 +119,8 @@ export function filterAndSortDecks(
         deck.title,
         deck.description,
         deck.theme,
+        deck.curriculum ?? 'DSKP',
+        deck.unitTag ?? '',
         `tahun ${deck.year}`,
         ...deck.words.flatMap((w) => [w.word, w.meaning]),
       ]
@@ -175,6 +186,81 @@ export function buildQuizQuestions(
       options,
     };
   });
+}
+
+export interface ShuffledSentenceQuestion {
+  id: string;
+  topic: string;
+  prompt: string;
+  hint: string;
+  options: string[];
+  correctAnswer: string;
+  linkedWord: VocabWord;
+}
+
+export function buildSentenceQuestions(
+  deck: Deck,
+  distractorPool: VocabWord[],
+  rng: () => number = Math.random
+): ShuffledSentenceQuestion[] {
+  const findMatchingWord = (q: SentenceQuestion, answer: string): VocabWord => {
+    const ansLower = answer.toLowerCase();
+    return (
+      deck.words.find(
+        (w) =>
+          w.word.toLowerCase() === ansLower ||
+          q.prompt.toLowerCase().includes(w.word.toLowerCase()) ||
+          q.hint.toLowerCase().includes(w.meaning.toLowerCase())
+      ) ?? deck.words[0]
+    );
+  };
+
+  if (deck.sentenceQuestions && deck.sentenceQuestions.length > 0) {
+    return deck.sentenceQuestions.map((q) => {
+      const correctAnswer = q.options[q.correctIndex] ?? q.options[0];
+      const shuffledOptions = shuffleArray([...q.options], rng);
+      return {
+        id: q.id,
+        topic: q.topic,
+        prompt: q.prompt,
+        hint: q.hint,
+        options: shuffledOptions,
+        correctAnswer,
+        linkedWord: findMatchingWord(q, correctAnswer),
+      };
+    });
+  }
+
+  // Fallback synthesis from deck words & example sentences (for DSKP & custom decks)
+  const pool = distractorPool.length >= 4 ? distractorPool : deck.words;
+  return shuffleArray(deck.words, rng)
+    .slice(0, Math.min(6, deck.words.length))
+    .map((word, idx) => {
+      const escaped = word.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`\\b${escaped}\\b`, 'i');
+      const prompt =
+        word.example && regex.test(word.example)
+          ? word.example.replace(regex, '___')
+          : `The word for "${word.meaning}" is ___.`;
+
+      const distractors = shuffleArray(
+        pool.filter((p) => p.id !== word.id && p.word.toLowerCase() !== word.word.toLowerCase()),
+        rng
+      )
+        .slice(0, 3)
+        .map((p) => p.word);
+
+      const options = shuffleArray([word.word, ...distractors], rng);
+      return {
+        id: `${deck.id}-auto-sq-${idx}`,
+        topic: deck.theme,
+        prompt,
+        hint: `Maksud: ${word.meaning}`,
+        options,
+        correctAnswer: word.word,
+        linkedWord: word,
+      };
+    });
 }
 
 export function buildMatchPairs(
@@ -378,7 +464,7 @@ export function validateDeckDraft(draft: {
 export function applySessionOutcome(
   progress: ProfileProgress,
   deck: Deck,
-  mode: 'flashcard' | 'quiz' | 'match' | 'spell' | 'jumble' | 'listen',
+  mode: StudyMode,
   outcomes: Array<{ word: VocabWord; isCorrect: boolean }>,
   durationSec: number,
   nowIso?: string

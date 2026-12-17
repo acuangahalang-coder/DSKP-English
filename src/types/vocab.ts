@@ -1,6 +1,15 @@
 export type YearLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
-export type StudyMode = 'flashcard' | 'quiz' | 'match' | 'spell' | 'jumble' | 'listen';
+export type StudyMode =
+  | 'flashcard'
+  | 'quiz'
+  | 'match'
+  | 'spell'
+  | 'jumble'
+  | 'listen'
+  | 'sent';
+
+export type CurriculumSource = 'DSKP' | 'Super Minds';
 
 export type NavTab = 'explore' | 'progress' | 'builder' | 'classroom';
 
@@ -15,6 +24,16 @@ export interface VocabWord {
   pos?: string;
   example?: string;
   phonetic?: string;
+  syllables?: string;
+}
+
+export interface SentenceQuestion {
+  id: string;
+  topic: string;
+  prompt: string;
+  hint: string;
+  options: [string, string, string, string];
+  correctIndex: number;
 }
 
 export interface DeckHue {
@@ -31,6 +50,10 @@ export interface Deck {
   year: YearLevel;
   theme: string;
   cefrLevel: 'Pre-A1' | 'A1 Low' | 'A1 Mid' | 'A1 High' | 'A2 Low' | 'A2 Mid';
+  curriculum?: CurriculumSource;
+  unitTag?: string;
+  sentenceTemplate?: string;
+  sentenceQuestions?: SentenceQuestion[];
   icon: string;
   gradient: string;
   accent: string;

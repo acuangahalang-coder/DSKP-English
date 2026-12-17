@@ -23,6 +23,7 @@ const MODE_BADGE: Record<StudyMode, { label: string; icon: string }> = {
   spell: { label: 'Eja Kata', icon: '✏️' },
   jumble: { label: 'Susun Huruf', icon: '🔤' },
   listen: { label: 'Dengar', icon: '🎧' },
+  sent: { label: 'Bina Ayat', icon: '🧱' },
 };
 
 export function ProgressView({

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
+import { PixarSvgScene } from './PixarSvgScene';
 
 export function WaveBackdrop() {
   return (
@@ -53,6 +54,7 @@ export function StarArt({ size = 24 }: { size?: number }) {
 
 interface PixarIllustrationProps {
   src: string;
+  svgKey?: string;
   alt: string;
   className?: string;
   fallbackEmoji?: string;
@@ -61,6 +63,7 @@ interface PixarIllustrationProps {
 
 export function PixarIllustration({
   src,
+  svgKey,
   alt,
   className = '',
   fallbackEmoji = '✨',
@@ -70,9 +73,17 @@ export function PixarIllustration({
 
   useEffect(() => {
     setFailed(false);
-  }, [src]);
+  }, [src, svgKey]);
 
-  if (failed) {
+  if (svgKey) {
+    return (
+      <div className={`grid place-items-center bg-[#F3EEFF] ${className}`}>
+        <PixarSvgScene sceneKey={svgKey} alt={alt} className="h-full w-full" />
+      </div>
+    );
+  }
+
+  if (failed || !src) {
     return (
       <div
         role="img"
@@ -102,6 +113,7 @@ export function PixarIllustration({
 
 interface WordStageShowcaseProps {
   src: string;
+  svgKey?: string;
   alt: string;
   fallbackEmoji?: string;
   size?: 'lg' | 'md';
@@ -109,6 +121,7 @@ interface WordStageShowcaseProps {
 
 export function WordStageShowcase({
   src,
+  svgKey,
   alt,
   fallbackEmoji = '✨',
   size = 'lg',
@@ -152,10 +165,11 @@ export function WordStageShowcase({
         ⭐
       </span>
 
-      {/* Circular 3D Disney Pixar Word Illustration */}
+      {/* Circular 3D Disney Pixar Word Illustration (JPEG or 3D-shaded SVG) */}
       <div className="animate-stage-bob relative z-10 h-[84%] w-[84%] overflow-hidden rounded-full bg-[#F3EEFF] shadow-[0_8px_22px_-10px_rgb(90_76_180_/_0.35)] ring-4 ring-white/85">
         <PixarIllustration
           src={src}
+          svgKey={svgKey}
           alt={alt}
           fallbackEmoji={fallbackEmoji}
           eager

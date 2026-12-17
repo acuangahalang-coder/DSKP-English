@@ -1,7 +1,9 @@
 import type { Deck, VocabWord } from '../types/vocab';
+import { resolveSvgSceneKey } from './pixarSvgArt';
 
 export interface PixarAsset {
   src: string;
+  svgKey?: string;
   alt: string;
 }
 
@@ -303,43 +305,146 @@ const YEAR_FALLBACK_ART: Record<number, PixarAsset> = {
   6: PIXAR_MASCOTS.games,
 };
 
-export function getDeckPixarArtwork(deckId: string, year?: number): PixarAsset {
+const SUPER_MINDS_DECK_SCENE_MAP: Record<string, string> = {
+  // DSKP Asas 6 units
+  'dskp-s1': 'mother',
+  'dskp-s2': 'book',
+  'dskp-s3': 'sun',
+  'dskp-s4': 'house',
+  'dskp-s5': 'computer',
+  'dskp-s6': 'heart',
+  // Super Minds 1
+  'sm1-0': 'hello',
+  'sm1-1': 'bag',
+  'sm1-2': 'kite',
+  'sm1-3': 'frog',
+  'sm1-4': 'pizza',
+  // Super Minds 2
+  'sm2-0': 'clock',
+  'sm2-1': 'giraffe',
+  'sm2-2': 'shirt',
+  'sm2-3': 'bakery',
+  'sm2-4': 'bread',
+  'sm2-5': 'rain',
+  'sm2-6': 'doctor',
+  'sm2-7': 'swim',
+  'sm2-8': 'beach',
+  // Super Minds 3
+  'sm3-0': 'balcony',
+  'sm3-1': 'maths',
+  'sm3-2': 'football',
+  'sm3-3': 'noodles',
+  'sm3-4': 'jungle',
+  'sm3-5': 'bus',
+  'sm3-6': 'bank',
+  'sm3-7': 'headache',
+  'sm3-8': 'birthday',
+  // Super Minds 4
+  'sm4-0': 'clock',
+  'sm4-1': 'karate',
+  'sm4-2': 'lightbulb',
+  'sm4-3': 'globe',
+  'sm4-4': 'passport',
+  'sm4-5': 'flag',
+  'sm4-6': 'vitamins',
+  'sm4-7': 'message',
+  'sm4-8': 'rocket',
+  // Super Minds 5
+  'sm5-0': 'mirror',
+  'sm5-1': 'exam',
+  'sm5-2': 'microscope',
+  'sm5-3': 'hurricane',
+  'sm5-4': 'money',
+  'sm5-5': 'podcast',
+  'sm5-6': 'trophy',
+  'sm5-7': 'volunteer',
+  'sm5-8': 'architect',
+  // Super Minds 6
+  'sm6-0': 'brain',
+  'sm6-1': 'book',
+  'sm6-2': 'robot',
+  'sm6-3': 'recycle',
+  'sm6-4': 'chip',
+  'sm6-5': 'globe',
+  'sm6-6': 'crown',
+  'sm6-7': 'diamond',
+  'sm6-8': 'rocket',
+};
+
+export function getDeckPixarArtwork(
+  deckId: string,
+  year?: number,
+  title?: string
+): PixarAsset {
   if (DECK_ART_MAP[deckId]) {
     return DECK_ART_MAP[deckId];
   }
-  if (year && YEAR_FALLBACK_ART[year]) {
-    return YEAR_FALLBACK_ART[year];
+  const fallback = (year && YEAR_FALLBACK_ART[year]) || PIXAR_MASCOTS.readingKid;
+  const mappedKey = SUPER_MINDS_DECK_SCENE_MAP[deckId];
+  if (mappedKey) {
+    return {
+      src: fallback.src,
+      svgKey: mappedKey,
+      alt: `Ilustrasi 3D ${title || deckId}`,
+    };
   }
-  return PIXAR_MASCOTS.readingKid;
+  if (title) {
+    const resolved = resolveSvgSceneKey(title);
+    if (resolved !== '_orb') {
+      return {
+        src: fallback.src,
+        svgKey: resolved,
+        alt: `Ilustrasi 3D ${title}`,
+      };
+    }
+  }
+  return fallback;
 }
 
 export function getWordPixarArtwork(word: VocabWord, deck: Deck): PixarAsset {
+  // 1. Dedicated per-word 3D Pixar JPEG (all 96 core DSKP words)
   if (WORD_PIXAR_ART[word.id]) {
     return WORD_PIXAR_ART[word.id];
   }
 
+  // 2. Exact term match to existing 3D Pixar JPEGs (e.g. pencil, frog, kitchen, robot)
   const normalizedTerm = word.word.trim().toLowerCase();
   if (EXACT_WORD_TERM_MAP[normalizedTerm]) {
     return EXACT_WORD_TERM_MAP[normalizedTerm];
   }
 
-  const token = `${word.word} ${word.meaning} ${word.example ?? ''}`.toLowerCase();
-
-  for (const [key, asset] of Object.entries(EXACT_WORD_TERM_MAP)) {
-    if (key.length >= 4 && token.includes(key)) {
-      return asset;
-    }
+  // 3. Bespoke 3D-shaded SVG scene from our 135+ scene library
+  const wordKey = resolveSvgSceneKey(word.word);
+  if (wordKey !== '_orb') {
+    return {
+      src: '',
+      svgKey: wordKey,
+      alt: `Ilustrasi 3D ${word.word} (${word.meaning})`,
+    };
   }
 
-  if (/(book|read|story)/.test(token)) return WORD_PIXAR_ART['y2f-3'];
-  if (/(school|study|pen|write)/.test(token)) return WORD_PIXAR_ART['y1c-1'];
-  if (/(animal|pet|zoo|bird|fish)/.test(token)) return PIXAR_MASCOTS.pets;
-  if (/(food|eat|fruit|drink|milk|lunch|dinner)/.test(token)) return PIXAR_MASCOTS.healthyFood;
-  if (/(home|house|room|door|bed|table)/.test(token)) return PIXAR_MASCOTS.house;
-  if (/(sun|rain|cloud|snow|weather|hot|cold)/.test(token)) return PIXAR_MASCOTS.seasons;
-  if (/(sport|play|music|run|bike|art)/.test(token)) return PIXAR_MASCOTS.hobbies;
-  if (/(city|town|road|car|bus|shop)/.test(token)) return PIXAR_MASCOTS.cityWildlife;
-  if (/(science|tech|robot|solar|space)/.test(token)) return PIXAR_MASCOTS.games;
+  const meaningKey = resolveSvgSceneKey(word.meaning);
+  if (meaningKey !== '_orb') {
+    return {
+      src: '',
+      svgKey: meaningKey,
+      alt: `Ilustrasi 3D ${word.word} (${word.meaning})`,
+    };
+  }
 
-  return getDeckPixarArtwork(deck.id, deck.year);
+  const deckKey =
+    SUPER_MINDS_DECK_SCENE_MAP[deck.id] ?? resolveSvgSceneKey(deck.title);
+  if (deckKey !== '_orb') {
+    return {
+      src: '',
+      svgKey: deckKey,
+      alt: `Ilustrasi 3D ${word.word} (${word.meaning})`,
+    };
+  }
+
+  return {
+    src: '',
+    svgKey: '_orb',
+    alt: `Ilustrasi 3D ${word.word} (${word.meaning})`,
+  };
 }

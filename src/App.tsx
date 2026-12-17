@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DSKP_DECKS, createEmptyProgress } from './data/dskpDecks';
+import { EXTRA_DSKP_DECKS, SUPER_MINDS_DECKS } from './data/superMindsDecks';
 import { ClassroomView } from './components/ClassroomView';
 import { DeckBuilderView } from './components/DeckBuilderView';
 import { DeckDrawer } from './components/DeckDrawer';
@@ -13,6 +14,7 @@ import { TopBar } from './components/TopBar';
 import type {
   AppState,
   Classroom,
+  CurriculumSource,
   Deck,
   DeckSortOption,
   DeckStatusFilter,
@@ -30,6 +32,7 @@ export default function App() {
   const [appState, setAppState] = useState<AppState>(() => getInitialState());
   const [activeTab, setActiveTab] = useState<NavTab>('explore');
   const [selectedYear, setSelectedYear] = useState<YearLevel | 'all' | 'custom'>('all');
+  const [selectedCurriculum, setSelectedCurriculum] = useState<'all' | CurriculumSource>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<DeckStatusFilter>('all');
   const [sortBy, setSortBy] = useState<DeckSortOption>('year_asc');
@@ -62,7 +65,7 @@ export default function App() {
   }, []);
 
   const allDecks = useMemo(
-    () => [...DSKP_DECKS, ...appState.customDecks],
+    () => [...DSKP_DECKS, ...EXTRA_DSKP_DECKS, ...SUPER_MINDS_DECKS, ...appState.customDecks],
     [appState.customDecks]
   );
 
@@ -281,6 +284,8 @@ export default function App() {
             soundEnabled={soundEnabled}
             selectedYear={selectedYear}
             onSelectYear={setSelectedYear}
+            selectedCurriculum={selectedCurriculum}
+            onSelectCurriculum={setSelectedCurriculum}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             statusFilter={statusFilter}

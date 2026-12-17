@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Flame, Plus, Search, Sparkles, Volume2, X } from 'lucide-react';
 import type {
+  CurriculumSource,
   Deck,
   DeckSortOption,
   DeckStatusFilter,
@@ -27,6 +28,8 @@ interface ExploreViewProps {
   soundEnabled: boolean;
   selectedYear: YearLevel | 'all' | 'custom';
   onSelectYear: (y: YearLevel | 'all' | 'custom') => void;
+  selectedCurriculum: 'all' | CurriculumSource;
+  onSelectCurriculum: (c: 'all' | CurriculumSource) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   statusFilter: DeckStatusFilter;
@@ -62,6 +65,7 @@ const QUICK_MODES: Array<{
   { id: 'spell', icon: '✏️', label: 'Ejaan', bg: '#FFF0E1' },
   { id: 'listen', icon: '🎧', label: 'Dengar', bg: '#E6F3FE' },
   { id: 'jumble', icon: '🔤', label: 'Susun Huruf', bg: '#FFF5DF' },
+  { id: 'sent', icon: '🧱', label: 'Bina Ayat', bg: '#E1F7EF' },
 ];
 
 export function ExploreView({
@@ -71,6 +75,8 @@ export function ExploreView({
   soundEnabled,
   selectedYear,
   onSelectYear,
+  selectedCurriculum,
+  onSelectCurriculum,
   searchQuery,
   onSearchChange,
   statusFilter,
@@ -98,10 +104,14 @@ export function ExploreView({
   const streakInfo = getStreakMilestoneStatus(overall.streakDays);
   const filteredDecks = filterAndSortDecks(decks, progress, {
     year: selectedYear,
+    curriculum: selectedCurriculum,
     query: searchQuery,
     status: statusFilter,
     sort: sortBy,
   });
+
+  const dskpCount = decks.filter((d) => (d.curriculum ?? 'DSKP') === 'DSKP').length;
+  const smCount = decks.filter((d) => d.curriculum === 'Super Minds').length;
 
   // Level calculation (6 mastered words per level)
   const level = 1 + Math.floor(overall.masteredWords / 6);
@@ -120,6 +130,7 @@ export function ExploreView({
 
   const resetFilters = () => {
     onSelectYear('all');
+    onSelectCurriculum('all');
     onSearchChange('');
     onStatusChange('all');
   };
@@ -292,9 +303,9 @@ export function ExploreView({
         </div>
       </section>
 
-      {/* 6 Pastel Squircle Category Mode Tiles */}
+      {/* 7 Pastel Squircle Category Mode Tiles */}
       <section aria-label="Mod latihan pantas">
-        <div className="flex gap-3 overflow-x-auto pb-1.5 pt-0.5 sm:grid sm:grid-cols-6">
+        <div className="flex gap-3 overflow-x-auto pb-1.5 pt-0.5 sm:grid sm:grid-cols-7">
           {QUICK_MODES.map((m) => (
             <button
               key={m.id}
@@ -448,6 +459,32 @@ export function ExploreView({
           </select>
         </div>
 
+        {/* Curriculum Filter Pills (Semua / DSKP / Super Minds 1-6) */}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tapis ikut kurikulum">
+          {[
+            { id: 'all' as const, label: `📚 Semua Kurikulum (${decks.length})` },
+            { id: 'DSKP' as const, label: `🏫 DSKP (${dskpCount})` },
+            { id: 'Super Minds' as const, label: `🌟 Super Minds 1–6 (${smCount})` },
+          ].map((c) => {
+            const active = selectedCurriculum === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => onSelectCurriculum(c.id)}
+                aria-pressed={active}
+                className={`h-9 shrink-0 rounded-full px-3.5 text-[12px] font-extrabold whitespace-nowrap shadow-[var(--sh)] transition-all ${
+                  active
+                    ? 'bg-[var(--vi)] text-white'
+                    : 'bg-white text-[var(--mu)] hover:-translate-y-0.5 hover:text-[var(--ink)]'
+                }`}
+              >
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Year Filter Pill Chips */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Tapis ikut tahun">
           {YEAR_CHIPS.map((chip) => {
@@ -505,7 +542,7 @@ export function ExploreView({
             {filteredDecks.map((deck) => {
               const stats = getDeckStats(deck, progress);
               const sampleWord = deck.words[0];
-              const art = getDeckPixarArtwork(deck.id, deck.year);
+              const art = getDeckPixarArtwork(deck.id, deck.year, deck.title);
               const isSpeaking = speakingDeckId === deck.id;
 
               return (
@@ -521,7 +558,7 @@ export function ExploreView({
                     {stats.mastered}/{stats.total}
                   </span>
 
-                  {/* Bottom-Right Framed 3D Pixar Character Illustration */}
+                  {/* Bottom-Right Framed 3D Pixar Character / 3D SVG Illustration */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute bottom-3.5 right-3.5 z-10 h-[82px] w-[102px] overflow-hidden rounded-[18px] border-2 border-white shadow-[0_10px_20px_-10px_rgb(42_42_69_/_0.35)] transition-transform duration-300 group-hover:scale-105"
@@ -529,6 +566,7 @@ export function ExploreView({
                   >
                     <PixarIllustration
                       src={art.src}
+                      svgKey={art.svgKey}
                       alt={art.alt}
                       fallbackEmoji={deck.icon}
                       className="h-full w-full"
@@ -550,7 +588,9 @@ export function ExploreView({
                         }}
                       >
                         <span aria-hidden="true">{deck.icon}</span>
-                        <span>Tahun {deck.year} · {deck.cefrLevel}</span>
+                        <span>
+                          {deck.unitTag ? `${deck.unitTag} · ` : ''}Tahun {deck.year} · {deck.cefrLevel}
+                        </span>
                       </span>
                       {stats.status === 'mastered' && (
                         <span className="inline-flex h-6 items-center rounded-full bg-[var(--gs)] px-2.5 text-[10.5px] font-extrabold text-[var(--gd)]">
@@ -647,7 +687,7 @@ export function ExploreView({
             <div className="space-y-2">
               {decks.map((d) => {
                 const st = getDeckStats(d, progress);
-                const art = getDeckPixarArtwork(d.id, d.year);
+                const art = getDeckPixarArtwork(d.id, d.year, d.title);
                 return (
                   <button
                     key={d.id}
@@ -661,6 +701,7 @@ export function ExploreView({
                   >
                     <PixarIllustration
                       src={art.src}
+                      svgKey={art.svgKey}
                       alt={art.alt}
                       fallbackEmoji={d.icon}
                       className="h-11 w-14 shrink-0 rounded-xl border border-[var(--ln)]"
@@ -670,7 +711,7 @@ export function ExploreView({
                         {d.title}
                       </b>
                       <small className="block text-[11px] font-bold text-[var(--mu)]">
-                        Tahun {d.year} · {st.mastered}/{st.total} dikuasai
+                        {d.unitTag ? `${d.unitTag} · ` : ''}Tahun {d.year} · {st.mastered}/{st.total} dikuasai
                       </small>
                     </div>
                     <span

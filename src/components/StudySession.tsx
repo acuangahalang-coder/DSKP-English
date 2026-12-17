@@ -14,6 +14,7 @@ import {
   buildMaskedHint,
   buildMatchPairs,
   buildQuizQuestions,
+  buildSentenceQuestions,
   checkSpellingAnswer,
   shuffleArray,
 } from '../utils/studyEngine';
@@ -42,6 +43,7 @@ const MODE_LABELS: Record<StudyMode, string> = {
   spell: 'Eja Perkataan',
   jumble: 'Susun Huruf',
   listen: 'Dengar & Pilih',
+  sent: 'Bina Ayat',
 };
 
 export function StudySession({
@@ -102,6 +104,11 @@ export function StudySession({
     [deck, allWordsPool, sessionSeed]
   );
 
+  const sentenceQuestions = useMemo(
+    () => buildSentenceQuestions(deck, allWordsPool),
+    [deck, allWordsPool, sessionSeed]
+  );
+
   const matchTiles = useMemo(
     () => buildMatchPairs(deck.words, 6),
     [deck, sessionSeed]
@@ -115,6 +122,8 @@ export function StudySession({
   const currentWord =
     mode === 'quiz' || mode === 'listen'
       ? quizQuestions[index]?.word
+      : mode === 'sent'
+      ? sentenceQuestions[index]?.linkedWord
       : studyWords[index];
 
   const currentWordArt = useMemo(
@@ -132,6 +141,8 @@ export function StudySession({
       ? matchTotalPairs
       : mode === 'quiz' || mode === 'listen'
       ? quizQuestions.length
+      : mode === 'sent'
+      ? sentenceQuestions.length
       : studyWords.length;
 
   const completedSteps = mode === 'match' ? matchedWordIds.length : index;
@@ -430,6 +441,7 @@ export function StudySession({
                     {wordArt && (
                       <PixarIllustration
                         src={wordArt.src}
+                        svgKey={wordArt.svgKey}
                         alt={wordArt.alt}
                         fallbackEmoji={deck.icon}
                         className="h-8 w-8 shrink-0 rounded-xl border border-[var(--ln)]"
@@ -524,6 +536,7 @@ export function StudySession({
           <div className="mx-auto w-full max-w-[480px]">
             <WordStageShowcase
               src={currentWordArt.src}
+              svgKey={currentWordArt.svgKey}
               alt={currentWordArt.alt}
               fallbackEmoji={deck.icon}
               size="lg"
@@ -546,7 +559,7 @@ export function StudySession({
                   isFlipped ? 'is-flipped' : ''
                 }`}
               >
-                {/* Front Face: Word + Phonetic + Instant Speak */}
+                {/* Front Face: Word + Phonetic + Syllables + Instant Speak */}
                 <div className="flashcard-face flex flex-col items-center justify-center gap-2 rounded-[30px] bg-white px-5 py-5 text-center shadow-[var(--sh2)]">
                   <span className="text-[10px] font-extrabold tracking-[0.16em] text-[var(--fa)] uppercase">
                     Bahasa Inggeris
@@ -554,11 +567,18 @@ export function StudySession({
                   <span className="font-display text-[32px] sm:text-[40px] font-extrabold leading-[1.08] text-[var(--ink)]">
                     {currentWord.word}
                   </span>
-                  {currentWord.phonetic && (
-                    <span className="text-[13.5px] font-semibold text-[var(--mu)]">
-                      {currentWord.phonetic}
-                    </span>
-                  )}
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    {currentWord.phonetic && (
+                      <span className="text-[13.5px] font-semibold text-[var(--mu)]">
+                        {currentWord.phonetic}
+                      </span>
+                    )}
+                    {currentWord.syllables && (
+                      <span className="rounded-full bg-[var(--vs)] px-2.5 py-0.5 text-[12px] font-extrabold text-[var(--v2)]">
+                        {currentWord.syllables}
+                      </span>
+                    )}
+                  </div>
 
                   <button
                     type="button"
@@ -654,6 +674,7 @@ export function StudySession({
           <div className="mx-auto w-full max-w-[600px]">
             <WordStageShowcase
               src={currentWordArt.src}
+              svgKey={currentWordArt.svgKey}
               alt={currentWordArt.alt}
               fallbackEmoji={deck.icon}
               size="md"
@@ -766,6 +787,7 @@ export function StudySession({
           <div className="mx-auto w-full max-w-[520px]">
             <WordStageShowcase
               src={currentWordArt.src}
+              svgKey={currentWordArt.svgKey}
               alt={currentWordArt.alt}
               fallbackEmoji={deck.icon}
               size="md"
@@ -842,6 +864,7 @@ export function StudySession({
           <div className="mx-auto w-full max-w-[540px]">
             <WordStageShowcase
               src={currentWordArt.src}
+              svgKey={currentWordArt.svgKey}
               alt={currentWordArt.alt}
               fallbackEmoji={deck.icon}
               size="md"
@@ -960,6 +983,7 @@ export function StudySession({
             {selectedOptionId && currentWordArt && (
               <WordStageShowcase
                 src={currentWordArt.src}
+                svgKey={currentWordArt.svgKey}
                 alt={currentWordArt.alt}
                 fallbackEmoji={deck.icon}
                 size="md"
@@ -1014,6 +1038,92 @@ export function StudySession({
                       {keyLetter}
                     </span>
                     <span className="flex-1">{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 7. BINA AYAT (SENTENCE) MODE */}
+        {mode === 'sent' && sentenceQuestions[index] && currentWordArt && (
+          <div className="mx-auto w-full max-w-[600px]">
+            <WordStageShowcase
+              src={currentWordArt.src}
+              svgKey={currentWordArt.svgKey}
+              alt={currentWordArt.alt}
+              fallbackEmoji={deck.icon}
+              size="md"
+            />
+            <div className="mb-4 flex flex-col items-center gap-2 rounded-[28px] bg-white p-5 text-center shadow-[var(--sh)]">
+              <span className="rounded-full bg-[var(--vs)] px-3 py-0.5 text-[11px] font-extrabold text-[var(--v2)]">
+                🧱 Lengkapkan Ayat · {sentenceQuestions[index].topic}
+              </span>
+              <h2 className="font-display text-[22px] sm:text-[26px] font-extrabold leading-snug text-[var(--ink)]">
+                {sentenceQuestions[index].prompt.split('___').map((part, i, arr) => (
+                  <span key={i}>
+                    {part}
+                    {i < arr.length - 1 && (
+                      <span className="mx-1 inline-block rounded-xl border-b-[3px] border-[var(--vi)] bg-[var(--vs)] px-3 py-0.5 text-[var(--v2)]">
+                        {selectedOptionId ?? '???'}
+                      </span>
+                    )}
+                  </span>
+                ))}
+              </h2>
+              <span className="text-xs font-bold text-[var(--mu)]">
+                {sentenceQuestions[index].hint}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  triggerSpeak(
+                    sentenceQuestions[index].prompt.replace(
+                      '___',
+                      selectedOptionId ?? sentenceQuestions[index].correctAnswer
+                    )
+                  )
+                }
+                aria-label="Dengar bacaan ayat penuh"
+                className={`mt-1 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold transition-all active:scale-95 ${
+                  isSpeaking
+                    ? 'bg-[var(--vi)] text-white'
+                    : 'bg-[var(--ss)] text-[var(--sd)]'
+                }`}
+              >
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
+                <span>{isSpeaking ? 'Menyebut...' : 'Dengar Ayat'}</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {sentenceQuestions[index].options.map((optionText, idx) => {
+                const keyLetter = ['A', 'B', 'C', 'D'][idx];
+                const isCorrect = optionText === sentenceQuestions[index].correctAnswer;
+                const isSelected = selectedOptionId === optionText;
+                const revealCorrect = selectedOptionId !== null && isCorrect;
+                const revealWrong = isSelected && !isCorrect;
+
+                return (
+                  <button
+                    key={`${optionText}-${idx}`}
+                    type="button"
+                    disabled={selectedOptionId !== null}
+                    onClick={() => handleSelectOption(optionText, isCorrect)}
+                    className={`flex min-h-[66px] items-center gap-3 rounded-[22px] p-4 text-left text-[14px] font-bold shadow-[var(--sh)] transition-all ${
+                      revealCorrect
+                        ? 'bg-[var(--gs)] text-[var(--gd)] ring-3 ring-[var(--gr)]'
+                        : revealWrong
+                        ? 'animate-shake bg-[var(--rs)] text-[var(--rd)] ring-3 ring-[var(--re)]'
+                        : selectedOptionId !== null
+                        ? 'bg-white opacity-55'
+                        : 'bg-white text-[var(--ink)] hover:-translate-y-0.5'
+                    }`}
+                  >
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--vs)] text-xs font-extrabold text-[var(--v2)]">
+                      {keyLetter}
+                    </span>
+                    <span className="flex-1">{optionText}</span>
                   </button>
                 );
               })}

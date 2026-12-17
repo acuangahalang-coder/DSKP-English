@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DSKP_DECKS, createEmptyProgress, createSeedProgress } from '../data/dskpDecks';
+import { EXTRA_DSKP_DECKS, SUPER_MINDS_DECKS } from '../data/superMindsDecks';
 import {
   applySessionOutcome,
   buildJumbleLetters,
   buildMaskedHint,
   buildMatchPairs,
   buildQuizQuestions,
+  buildSentenceQuestions,
   checkSpellingAnswer,
   computeStreak,
   filterAndSortDecks,
@@ -78,6 +80,29 @@ test('buildQuizQuestions produces 4 distinct options with 1 correct answer', () 
   }
 });
 
+test('buildSentenceQuestions shuffles Super Minds options and synthesizes DSKP cloze questions', () => {
+  const allWords = [...DSKP_DECKS, ...EXTRA_DSKP_DECKS, ...SUPER_MINDS_DECKS].flatMap((d) => d.words);
+  const smDeck = SUPER_MINDS_DECKS.find((d) => d.id === 'sm2-0')!;
+  const smQs = buildSentenceQuestions(smDeck, allWords, () => 0.13);
+  assert.equal(smQs.length, 4);
+  for (const q of smQs) {
+    assert.equal(q.options.length, 4);
+    assert.equal(new Set(q.options).size, 4);
+    assert.ok(q.options.includes(q.correctAnswer));
+    assert.ok(q.prompt.includes('___'));
+    assert.ok(q.linkedWord.word.length > 0);
+  }
+
+  const dskpQs = buildSentenceQuestions(DSKP_DECKS[0], allWords, () => 0.57);
+  assert.equal(dskpQs.length, Math.min(6, DSKP_DECKS[0].words.length));
+  for (const q of dskpQs) {
+    assert.equal(q.options.length, 4);
+    assert.equal(new Set(q.options).size, 4);
+    assert.ok(q.options.includes(q.correctAnswer));
+    assert.ok(q.prompt.includes('___'));
+  }
+});
+
 test('buildMatchPairs pairs English and Malay tiles cleanly', () => {
   const deck = DSKP_DECKS[1];
   const tiles = buildMatchPairs(deck.words, 6, () => 0.3);
@@ -135,7 +160,7 @@ test('getStreakMilestoneStatus tracks unlocked milestones and remaining days', (
   assert.equal(key, '2026-12-16');
 });
 
-test('applySessionOutcome updates mastery, XP, streak, and session history', () => {
+test('applySessionOutcome updates mastery, XP, streak, and session history including sent mode', () => {
   const deck = DSKP_DECKS[0];
   const progress = createEmptyProgress();
   const outcomes = [
@@ -145,7 +170,7 @@ test('applySessionOutcome updates mastery, XP, streak, and session history', () 
   const { nextProgress, deltas, xpEarned, accuracy } = applySessionOutcome(
     progress,
     deck,
-    'quiz',
+    'sent',
     outcomes,
     42,
     '2026-12-16T10:00:00.000Z'
@@ -153,14 +178,35 @@ test('applySessionOutcome updates mastery, XP, streak, and session history', () 
   assert.equal(accuracy, 50);
   assert.ok(xpEarned >= 15);
   assert.equal(nextProgress.sessions.length, 1);
+  assert.equal(nextProgress.sessions[0].mode, 'sent');
   assert.equal(nextProgress.streakDays, 1);
   assert.equal(nextProgress.activityByDate['2026-12-16'], 1);
   assert.equal(deltas[0].after, 35);
   assert.equal(deltas[1].after, 0);
 });
 
-test('filterAndSortDecks filters by year, query, and status', () => {
+test('filterAndSortDecks filters by year, query, status, and curriculum', () => {
   const progress = createEmptyProgress();
+  const allBuiltIn = [...DSKP_DECKS, ...EXTRA_DSKP_DECKS, ...SUPER_MINDS_DECKS];
+
+  const dskpOnly = filterAndSortDecks(allBuiltIn, progress, {
+    year: 'all',
+    curriculum: 'DSKP',
+    query: '',
+    status: 'all',
+    sort: 'year_asc',
+  });
+  assert.equal(dskpOnly.length, 18);
+
+  const smOnly = filterAndSortDecks(allBuiltIn, progress, {
+    year: 'all',
+    curriculum: 'Super Minds',
+    query: '',
+    status: 'all',
+    sort: 'year_asc',
+  });
+  assert.equal(smOnly.length, 50);
+
   const y3 = filterAndSortDecks(DSKP_DECKS, progress, {
     year: 3,
     query: '',
