@@ -12,21 +12,21 @@ export function ToastList({ toasts, onDismiss }: ToastListProps) {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-16 right-4 z-50 flex max-w-[340px] flex-col gap-2 md:bottom-4"
+      className="fixed bottom-20 right-4 z-50 flex max-w-[330px] flex-col gap-2"
     >
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="animate-pop-in flex items-center gap-2.5 rounded-2xl border-[1.5px] border-[var(--ln)] bg-white p-3 text-xs font-extrabold text-[var(--ink)] shadow-[0_20px_40px_-14px_rgb(43_34_96_/_0.35)]"
+          className="animate-pop-in flex items-center gap-2.5 rounded-[20px] bg-white p-3 text-xs font-extrabold text-[var(--ink)] shadow-[var(--sh2)]"
         >
           <span
             aria-hidden="true"
-            className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-sm ${
+            className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm ${
               toast.tone === 'success'
                 ? 'bg-[var(--gs)] text-[var(--gd)]'
                 : toast.tone === 'error'
                 ? 'bg-[var(--rs)] text-[var(--rd)]'
-                : 'bg-[var(--vs)] text-[var(--v2)]'
+                : 'bg-[var(--ss)] text-[var(--sd)]'
             }`}
           >
             {toast.tone === 'success' ? '✓' : toast.tone === 'error' ? '!' : 'i'}
@@ -36,7 +36,7 @@ export function ToastList({ toasts, onDismiss }: ToastListProps) {
             <button
               type="button"
               onClick={toast.onAction}
-              className="rounded-lg bg-[var(--vs)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--v2)]"
+              className="rounded-full bg-[var(--vs)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--v2)]"
             >
               {toast.actionLabel}
             </button>

@@ -1,35 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #FFF6EC;
+  --bg: #E9E5FA;
+  --bg2: #DCD6F7;
   --sf: #FFFFFF;
-  --ink: #2B2260;
-  --mu: #6F679F;
-  --fa: #8F87BD;
-  --ln: #EFE4F5;
-  --l2: #E2D3EF;
-  --vi: #6C4CF1;
-  --v2: #5636D6;
-  --vs: #EFE9FF;
-  --ma: #F43F8E;
-  --ms: #FFE7F1;
-  --am: #FFB020;
-  --as: #FFF1D6;
-  --ad: #8A6100;
-  --gr: #12B886;
-  --gs: #DFF7EE;
-  --gd: #0B7A57;
-  --sk: #339AF0;
-  --ss: #E1F0FF;
-  --sd: #1B6FC2;
-  --re: #FA5252;
-  --rs: #FFE5E5;
-  --rd: #C92A2A;
-  --or: #FF8A3D;
-  --os: #FFE9DB;
-  --od: #D9480F;
-  --g: linear-gradient(135deg, #6C4CF1, #A044E8 55%, #F43F8E);
-  --sh: 0 8px 24px -10px rgb(108 76 241 / 0.22);
+  --s2: #F5F2FE;
+  --s3: #EFEBFD;
+  --ink: #2A2A45;
+  --mu: #5B5780;
+  --fa: #7E79A6;
+  --ln: #E7E2F8;
+  --l2: #D8D1F2;
+
+  /* Core pastel-lavender + peach adventure palette */
+  --vi: #7C6FF0;
+  --v2: #5B4FD6;
+  --vs: #EDE9FE;
+  --pa: #FFB877;
+  --pa2: #F0954F;
+  --pas: #FFF0E1;
+  --pad: #3A2A16;
+  --ma: #FF8FB1;
+  --ms: #FFE9F0;
+  --am: #FFC85C;
+  --as: #FFF5DF;
+  --ad: #7D5408;
+  --gr: #6FD3B0;
+  --gs: #E1F7EF;
+  --gd: #146E52;
+  --sk: #7FC4F5;
+  --ss: #E6F3FE;
+  --sd: #1D68A0;
+  --re: #FF6B6B;
+  --rs: #FFE8E8;
+  --rd: #B53333;
+  --nav: #2A2A45;
+
+  --g: linear-gradient(135deg, #8B7CF6, #6A5AE0);
+  --gp: linear-gradient(140deg, #FFB877, #F0954F);
+  --sh: 0 10px 26px -12px rgb(90 76 180 / 0.26);
+  --sh2: 0 18px 40px -16px rgb(90 76 180 / 0.36);
   --fd: 'Baloo 2', ui-rounded, system-ui, sans-serif;
   --fb: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
@@ -39,10 +49,11 @@ body {
   font-size: 14.5px;
   color: var(--ink);
   background:
-    radial-gradient(900px 500px at 90% -10%, rgb(244 63 142 / 0.12), transparent 60%),
-    radial-gradient(800px 500px at -10% 10%, rgb(108 76 241 / 0.13), transparent 60%),
-    radial-gradient(700px 450px at 55% 110%, rgb(255 176 32 / 0.14), transparent 60%),
-    var(--bg);
+    radial-gradient(900px 520px at 12% -8%, #F3EEFF 0%, transparent 60%),
+    radial-gradient(760px 460px at 92% 4%, #E4F0FF 0%, transparent 58%),
+    radial-gradient(700px 420px at 50% 108%, #FFEBDC 0%, transparent 60%),
+    linear-gradient(170deg, var(--bg) 0%, var(--bg2) 100%);
+  background-attachment: fixed;
   min-height: 100vh;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -56,25 +67,37 @@ h1, h2, h3, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #BFB4EE transparent;
+}
+
 ::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
 
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(#B79BFF, #E79AC4);
+::-webkit-scrollbar-track {
+  background: rgb(255 255 255 / 0.4);
   border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#A99BF0, #FFB877);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 /* 3D Flashcard Flip */
 .flashcard-scene {
-  perspective: 1200px;
+  perspective: 1300px;
 }
 
 .flashcard-card {
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1.05);
 }
 
 .flashcard-card.is-flipped {
@@ -84,6 +107,7 @@ h1, h2, h3, .font-display {
 .flashcard-face {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -108,7 +132,7 @@ h1, h2, h3, .font-display {
 }
 
 .animate-drawer-in {
-  animation: slideInRight 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideInRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes popIn {
@@ -117,7 +141,7 @@ h1, h2, h3, .font-display {
 }
 
 .animate-pop-in {
-  animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

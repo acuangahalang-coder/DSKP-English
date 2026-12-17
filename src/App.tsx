@@ -4,6 +4,7 @@ import { ClassroomView } from './components/ClassroomView';
 import { DeckBuilderView } from './components/DeckBuilderView';
 import { DeckDrawer } from './components/DeckDrawer';
 import { ExploreView } from './components/ExploreView';
+import { WaveBackdrop } from './components/MascotArt';
 import { ProfileModal } from './components/ProfileModal';
 import { ProgressView } from './components/ProgressView';
 import { StudySession } from './components/StudySession';
@@ -22,7 +23,7 @@ import type {
   ToastItem,
   YearLevel,
 } from './types/vocab';
-import { ensureProfileProgress, getInitialState, saveAppState } from './utils/storage';
+import { ensureProfileProgress, getInitialState, hushSpeech, saveAppState } from './utils/storage';
 import { getStreakMilestoneStatus } from './utils/studyEngine';
 
 export default function App() {
@@ -42,6 +43,8 @@ export default function App() {
   useEffect(() => {
     saveAppState(appState);
   }, [appState]);
+
+  const soundEnabled = appState.soundEnabled !== false;
 
   const notify = useCallback(
     (message: string, tone: 'success' | 'info' | 'error' = 'info') => {
@@ -93,6 +96,15 @@ export default function App() {
     }
   }, []);
 
+  const handleToggleSound = () => {
+    const next = !soundEnabled;
+    if (!next) {
+      hushSpeech();
+    }
+    setAppState((prev) => ({ ...prev, soundEnabled: next }));
+    notify(next ? 'Audio sebutan diaktifkan.' : 'Audio sebutan dibisukan.', 'info');
+  };
+
   const handleStartStudy = (deck: Deck, mode: StudyMode) => {
     setDrawerDeckId(null);
     setActiveStudy({ deck, mode });
@@ -138,6 +150,15 @@ export default function App() {
     setActiveTab('explore');
     setSelectedYear('custom');
     notify(`Dek "${deck.title}" berjaya disimpan.`, 'success');
+  };
+
+  const handleImportCustomDecks = (decksToImport: Deck[]) => {
+    if (decksToImport.length === 0) return;
+    setAppState((prev) => ({
+      ...prev,
+      customDecks: [...decksToImport, ...prev.customDecks],
+    }));
+    notify(`${decksToImport.length} dek berjaya diimport.`, 'success');
   };
 
   const handleDeleteCustomDeck = (deck: Deck) => {
@@ -219,11 +240,13 @@ export default function App() {
   if (activeStudy) {
     return (
       <>
+        <WaveBackdrop />
         <StudySession
           deck={activeStudy.deck}
           mode={activeStudy.mode}
           allWordsPool={allWordsPool}
           progress={activeProgress}
+          soundEnabled={soundEnabled}
           onExit={() => setActiveStudy(null)}
           onCompleteSession={handleCompleteSession}
         />
@@ -233,7 +256,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="relative min-h-screen">
+      <WaveBackdrop />
+
       <TopBar
         activeTab={activeTab}
         onSelectTab={(tab) => {
@@ -241,15 +266,19 @@ export default function App() {
           if (tab !== 'builder') setEditingDeck(null);
         }}
         activeProfile={activeProfile}
+        streakDays={activeProgress.streakDays}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
         onOpenProfileModal={() => setIsProfileModalOpen(true)}
       />
 
-      <main className="mx-auto max-w-[1100px] px-4 pb-24 pt-5 md:pb-12">
+      <main className="relative z-10 mx-auto max-w-[1080px] px-4 pb-28 pt-5">
         {activeTab === 'explore' && (
           <ExploreView
             decks={allDecks}
             progress={activeProgress}
             activeProfile={activeProfile}
+            soundEnabled={soundEnabled}
             selectedYear={selectedYear}
             onSelectYear={setSelectedYear}
             searchQuery={searchQuery}
@@ -259,6 +288,7 @@ export default function App() {
             sortBy={sortBy}
             onSortChange={setSortBy}
             onOpenDeck={(deck) => setDrawerDeckId(deck.id)}
+            onStartMode={handleStartStudy}
             onCreateDeckClick={() => {
               setEditingDeck(null);
               setActiveTab('builder');
@@ -271,7 +301,9 @@ export default function App() {
           <ProgressView
             decks={allDecks}
             progress={activeProgress}
+            soundEnabled={soundEnabled}
             onPracticeDeck={handleStartStudy}
+            onNotify={notify}
           />
         )}
 
@@ -281,6 +313,7 @@ export default function App() {
             editingDeck={editingDeck}
             activeProfileName={activeProfile.name}
             onSaveDeck={handleSaveCustomDeck}
+            onImportDecks={handleImportCustomDecks}
             onCancelEdit={() => {
               setEditingDeck(null);
               setActiveTab('explore');
@@ -307,6 +340,7 @@ export default function App() {
       <DeckDrawer
         deck={drawerDeck}
         progress={activeProgress}
+        soundEnabled={soundEnabled}
         onClose={() => setDrawerDeckId(null)}
         onStartMode={handleStartStudy}
         onEditCustomDeck={(deck) => {
@@ -315,6 +349,7 @@ export default function App() {
           setActiveTab('builder');
         }}
         onDeleteCustomDeck={handleDeleteCustomDeck}
+        onNotify={notify}
       />
 
       <ProfileModal

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DSKP_DECKS, createEmptyProgress } from '../data/dskpDecks';
+import { DSKP_DECKS, createEmptyProgress, createSeedProgress } from '../data/dskpDecks';
 import {
   applySessionOutcome,
   buildJumbleLetters,
@@ -217,4 +217,23 @@ test('validateDeckDraft rejects missing title or < 2 valid words', () => {
     }).valid,
     true
   );
+});
+
+test('seed progress and heatmap align on local date keys and preserve active streak', () => {
+  const seed = createSeedProgress()['p-aisyah'];
+  const todayKey = getLocalDateKey();
+  assert.equal(seed.lastActiveDate, todayKey);
+  const heat = getHeatmapDays(seed.activityByDate, 14, new Date());
+  assert.equal(heat[13].date, todayKey);
+  assert.equal(heat[13].count, seed.activityByDate[todayKey]);
+
+  const { nextProgress } = applySessionOutcome(
+    seed,
+    DSKP_DECKS[0],
+    'flashcard',
+    [{ word: DSKP_DECKS[0].words[0], isCorrect: true }],
+    10
+  );
+  assert.equal(nextProgress.streakDays, seed.streakDays);
+  assert.equal(nextProgress.activityByDate[todayKey], seed.activityByDate[todayKey] + 1);
 });

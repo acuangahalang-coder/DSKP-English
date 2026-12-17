@@ -102,6 +102,7 @@ export interface AppState {
   progressByProfile: Record<string, ProfileProgress>;
   customDecks: Deck[];
   classrooms: Classroom[];
+  soundEnabled?: boolean;
 }
 
 export interface ToastItem {

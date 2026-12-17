@@ -350,7 +350,7 @@ export function getHeatmapDays(
   for (let i = totalDays - 1; i >= 0; i -= 1) {
     const d = new Date(endDate);
     d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0, 10);
+    const key = getLocalDateKey(d);
     days.push({ date: key, count: activityByDate[key] ?? 0 });
   }
   return days;

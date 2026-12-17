@@ -8,7 +8,7 @@ interface ProgressRingProps {
 export function ProgressRing({
   percent,
   size = 46,
-  strokeWidth = 4.5,
+  strokeWidth = 5,
   accentColor = 'var(--vi)',
 }: ProgressRingProps) {
   const clamped = Math.max(0, Math.min(100, percent));
@@ -28,7 +28,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--ln)"
+          stroke="#EFEBFD"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -44,7 +44,11 @@ export function ProgressRing({
           style={{ transition: 'stroke-dashoffset 0.4s ease' }}
         />
       </svg>
-      <span className="tabular-nums absolute text-[10.5px] font-extrabold text-[var(--ink)]">
+      <span
+        className={`tabular-nums font-display absolute font-extrabold text-[var(--ink)] ${
+          size >= 120 ? 'text-[30px]' : size > 60 ? 'text-[15px]' : 'text-[11px]'
+        }`}
+      >
         {clamped}%
       </span>
     </div>

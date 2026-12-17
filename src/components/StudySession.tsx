@@ -17,7 +17,9 @@ import {
   checkSpellingAnswer,
   shuffleArray,
 } from '../utils/studyEngine';
-import { speakEnglishWord } from '../utils/storage';
+import { PIXAR_MASCOTS, getWordPixarArtwork } from '../utils/pixarArt';
+import { hushSpeech, playToneFeedback, speakEnglishWord } from '../utils/storage';
+import { PixarIllustration } from './MascotArt';
 import { ProgressRing } from './ProgressRing';
 
 interface StudySessionProps {
@@ -25,6 +27,7 @@ interface StudySessionProps {
   mode: StudyMode;
   allWordsPool: VocabWord[];
   progress: ProfileProgress;
+  soundEnabled: boolean;
   onExit: () => void;
   onCompleteSession: (
     nextProgress: ProfileProgress,
@@ -46,10 +49,12 @@ export function StudySession({
   mode,
   allWordsPool,
   progress,
+  soundEnabled,
   onExit,
   onCompleteSession,
 }: StudySessionProps) {
   const startedAtRef = useRef<number>(Date.now());
+  const stepTimerRef = useRef<number | null>(null);
   const [sessionSeed, setSessionSeed] = useState(0);
 
   // Shared progression state
@@ -63,6 +68,9 @@ export function StudySession({
     correct: number;
     total: number;
   } | null>(null);
+
+  // Instant speaking indicator
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   // Flashcard state
   const [isFlipped, setIsFlipped] = useState(false);
@@ -109,6 +117,11 @@ export function StudySession({
       ? quizQuestions[index]?.word
       : studyWords[index];
 
+  const currentWordArt = useMemo(
+    () => (currentWord ? getWordPixarArtwork(currentWord, deck) : null),
+    [currentWord, deck]
+  );
+
   const currentJumbleLetters = useMemo(() => {
     if (mode !== 'jumble' || !currentWord) return [];
     return buildJumbleLetters(currentWord.word);
@@ -124,6 +137,16 @@ export function StudySession({
   const completedSteps = mode === 'match' ? matchedWordIds.length : index;
   const progressPct = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
 
+  const triggerSpeak = useCallback(
+    (text: string) => {
+      speakEnglishWord(text, soundEnabled, {
+        onStart: () => setIsSpeaking(true),
+        onEnd: () => setIsSpeaking(false),
+      });
+    },
+    [soundEnabled]
+  );
+
   const finishSession = useCallback(
     (finalOutcomes: Array<{ word: VocabWord; isCorrect: boolean }>) => {
       const durationSec = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000));
@@ -135,6 +158,7 @@ export function StudySession({
         durationSec
       );
       const correct = finalOutcomes.filter((o) => o.isCorrect).length;
+      playToneFeedback('win', soundEnabled);
       setSummaryData({
         deltas,
         xpEarned,
@@ -149,7 +173,7 @@ export function StudySession({
         accuracy,
       });
     },
-    [deck, mode, onCompleteSession, progress]
+    [deck, mode, onCompleteSession, progress, soundEnabled]
   );
 
   const resetForNextCard = () => {
@@ -176,7 +200,16 @@ export function StudySession({
     [finishSession, index, outcomes, totalSteps]
   );
 
+  const handleFlipCard = useCallback(() => {
+    playToneFeedback('flip', soundEnabled);
+    setIsFlipped((f) => !f);
+  }, [soundEnabled]);
+
   const handleRestart = () => {
+    if (stepTimerRef.current !== null) {
+      window.clearTimeout(stepTimerRef.current);
+      stepTimerRef.current = null;
+    }
     startedAtRef.current = Date.now();
     setIndex(0);
     setOutcomes([]);
@@ -199,12 +232,23 @@ export function StudySession({
     return () => window.clearInterval(timer);
   }, [mode, summaryData]);
 
+  // Stop active speech and pending step timers when leaving study session
+  useEffect(() => {
+    return () => {
+      if (stepTimerRef.current !== null) {
+        window.clearTimeout(stepTimerRef.current);
+        stepTimerRef.current = null;
+      }
+      hushSpeech();
+    };
+  }, []);
+
   // Auto-speak in Listen mode when question changes
   useEffect(() => {
     if (mode === 'listen' && !summaryData && currentWord) {
-      speakEnglishWord(currentWord.word);
+      triggerSpeak(currentWord.word);
     }
-  }, [mode, index, summaryData, currentWord]);
+  }, [mode, index, summaryData, currentWord, triggerSpeak]);
 
   // Keyboard shortcuts for Flashcard mode
   useEffect(() => {
@@ -212,16 +256,18 @@ export function StudySession({
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'Space') {
         e.preventDefault();
-        setIsFlipped((f) => !f);
+        handleFlipCard();
       } else if (e.key === '1') {
+        playToneFeedback('bad', soundEnabled);
         advanceWithOutcome(currentWord, false);
       } else if (e.key === '2') {
+        playToneFeedback('good', soundEnabled);
         advanceWithOutcome(currentWord, true);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [advanceWithOutcome, currentWord, mode, summaryData]);
+  }, [advanceWithOutcome, currentWord, handleFlipCard, mode, soundEnabled, summaryData]);
 
   // Match tile handler
   const handleTileClick = (tile: MatchTile) => {
@@ -229,7 +275,11 @@ export function StudySession({
 
     if (!matchSelectedTile) {
       setMatchSelectedTile(tile);
-      if (tile.side === 'en') speakEnglishWord(tile.text);
+      if (tile.side === 'en') {
+        triggerSpeak(tile.text);
+      } else {
+        playToneFeedback('tap', soundEnabled);
+      }
       return;
     }
 
@@ -239,6 +289,7 @@ export function StudySession({
     }
 
     if (matchSelectedTile.wordId === tile.wordId && matchSelectedTile.side !== tile.side) {
+      playToneFeedback('good', soundEnabled);
       const nextMatched = [...matchedWordIds, tile.wordId];
       setMatchedWordIds(nextMatched);
       setMatchSelectedTile(null);
@@ -251,11 +302,13 @@ export function StudySession({
           word,
           isCorrect: !wrongMatchWordIds.has(word.id),
         }));
-        window.setTimeout(() => {
+        stepTimerRef.current = window.setTimeout(() => {
+          stepTimerRef.current = null;
           finishSession(finalOutcomes);
         }, 380);
       }
     } else {
+      playToneFeedback('bad', soundEnabled);
       const pair = [matchSelectedTile.tileId, tile.tileId];
       setBadPairTileIds(pair);
       setWrongMatchWordIds((prev) => {
@@ -265,17 +318,22 @@ export function StudySession({
         return copy;
       });
       setMatchSelectedTile(null);
-      window.setTimeout(() => setBadPairTileIds([]), 450);
+      stepTimerRef.current = window.setTimeout(() => {
+        stepTimerRef.current = null;
+        setBadPairTileIds([]);
+      }, 450);
     }
   };
 
   // Quiz / Listen option handler
   const handleSelectOption = (optionId: string, isCorrect: boolean) => {
     if (selectedOptionId || !currentWord) return;
+    playToneFeedback(isCorrect ? 'good' : 'bad', soundEnabled);
     setSelectedOptionId(optionId);
-    window.setTimeout(() => {
+    stepTimerRef.current = window.setTimeout(() => {
+      stepTimerRef.current = null;
       advanceWithOutcome(currentWord, isCorrect);
-    }, 650);
+    }, 600);
   };
 
   // Spell submit handler
@@ -283,10 +341,12 @@ export function StudySession({
     e.preventDefault();
     if (!currentWord || spellFeedback !== 'idle') return;
     const isOk = checkSpellingAnswer(spellInput, currentWord.word);
+    playToneFeedback(isOk ? 'good' : 'bad', soundEnabled);
     setSpellFeedback(isOk ? 'ok' : 'no');
-    window.setTimeout(() => {
+    stepTimerRef.current = window.setTimeout(() => {
+      stepTimerRef.current = null;
       advanceWithOutcome(currentWord, isOk);
-    }, 850);
+    }, 800);
   };
 
   // Jumble submit handler
@@ -297,67 +357,72 @@ export function StudySession({
       .join('');
     const target = currentWord.word.replace(/\s+/g, '').toUpperCase();
     const isOk = assembled === target;
+    playToneFeedback(isOk ? 'good' : 'bad', soundEnabled);
     setJumbleFeedback(isOk ? 'ok' : 'no');
-    window.setTimeout(() => {
+    stepTimerRef.current = window.setTimeout(() => {
+      stepTimerRef.current = null;
       advanceWithOutcome(currentWord, isOk);
-    }, 850);
+    }, 800);
   };
 
   // Summary Screen
   if (summaryData) {
-    const emoji = summaryData.accuracy >= 80 ? '🏆' : summaryData.accuracy >= 50 ? '🌟' : '💪';
     const headline =
       summaryData.accuracy >= 80
         ? 'Syabas! Penguasaan Hebat!'
         : summaryData.accuracy >= 50
         ? 'Bagus! Teruskan Usaha!'
         : 'Cubaan Baik! Mari Ulang Kaji!';
+    const summaryMascot =
+      summaryData.accuracy >= 50 ? PIXAR_MASCOTS.trophy : PIXAR_MASCOTS.readingKid;
 
     return (
-      <div className="min-h-screen bg-[var(--bg)] px-4 py-8">
-        <div className="mx-auto flex max-w-[540px] flex-col items-center rounded-[28px] border border-[var(--ln)] bg-white p-6 md:p-8 text-center shadow-[var(--sh)]">
-          <div className="relative mb-4 grid place-items-center">
-            <ProgressRing percent={summaryData.accuracy} size={148} strokeWidth={11} />
-            <span className="mt-20 text-2xl" aria-hidden="true">
-              {emoji}
-            </span>
+      <div className="relative z-10 min-h-screen px-4 py-8">
+        <div className="mx-auto flex max-w-[540px] flex-col items-center rounded-[30px] bg-white p-6 md:p-8 text-center shadow-[var(--sh2)]">
+          <div className="mb-3 flex items-center justify-center gap-4">
+            <ProgressRing
+              percent={summaryData.accuracy}
+              size={138}
+              strokeWidth={12}
+              accentColor="#7C6FF0"
+            />
+            <PixarIllustration
+              src={summaryMascot.src}
+              alt={summaryMascot.alt}
+              fallbackEmoji="🏆"
+              eager
+              className="h-24 w-24 rounded-[24px] border-2 border-[#EDE9FE] shadow-[var(--sh)]"
+            />
           </div>
 
-          <h1
-            className="font-display text-[26px] font-extrabold"
-            style={{
-              background: 'var(--g)',
-              WebkitBackgroundClip: 'text',
-              color: 'transparent',
-            }}
-          >
+          <h1 className="font-display text-[26px] font-extrabold text-[var(--ink)]">
             {headline}
           </h1>
           <p className="mt-1 text-[13.5px] font-bold text-[var(--mu)]">
             {deck.title} · {MODE_LABELS[mode]}
           </p>
 
-          <div className="mt-4 flex flex-wrap justify-center gap-2.5 text-[13px] font-extrabold text-[var(--ink)]">
-            <span className="rounded-xl bg-[var(--gs)] px-3.5 py-2 text-[var(--gd)] tabular-nums">
+          <div className="mt-4 flex flex-wrap justify-center gap-2 text-[12.5px] font-extrabold">
+            <span className="rounded-full bg-[var(--gs)] px-3.5 py-1.5 text-[var(--gd)] tabular-nums">
               {summaryData.correct}/{summaryData.total} Tepat
             </span>
-            <span className="rounded-xl bg-[var(--vs)] px-3.5 py-2 text-[var(--v2)] tabular-nums">
+            <span className="rounded-full bg-[var(--vs)] px-3.5 py-1.5 text-[var(--v2)] tabular-nums">
               +{summaryData.xpEarned} XP
             </span>
-            <span className="rounded-xl bg-[var(--as)] px-3.5 py-2 text-[var(--ad)] tabular-nums">
+            <span className="rounded-full bg-[var(--as)] px-3.5 py-1.5 text-[var(--ad)] tabular-nums">
               {summaryData.durationSec} saat
             </span>
           </div>
 
           <div className="mt-5 w-full space-y-1.5 text-left">
-            <h2 className="font-display mb-2 text-[14.5px] font-extrabold text-[var(--ink)]">
+            <h2 className="font-display mb-2 text-[15px] font-extrabold text-[var(--ink)]">
               Perubahan Penguasaan Kata
             </h2>
             <div className="max-h-[240px] space-y-1.5 overflow-y-auto pr-1">
               {summaryData.deltas.map((d) => (
                 <div
                   key={d.wordId}
-                  className="flex items-center gap-3 rounded-xl border border-[var(--ln)] bg-[var(--bg)]/60 px-3 py-2 text-[12.5px] font-bold"
+                  className="flex items-center gap-3 rounded-2xl bg-[var(--s2)] px-3.5 py-2 text-[12.5px] font-bold"
                 >
                   <span className="text-[var(--ink)]">{d.word}</span>
                   <span className="text-[var(--mu)]">— {d.meaning}</span>
@@ -377,7 +442,7 @@ export function StudySession({
             <button
               type="button"
               onClick={handleRestart}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-[1.5px] border-[var(--l2)] bg-white text-[13.5px] font-extrabold text-[var(--ink)] hover:bg-[var(--vs)]"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--s2)] text-[13.5px] font-extrabold text-[var(--ink)] shadow-xs hover:bg-[var(--vs)]"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Ulang Kaji</span>
@@ -385,8 +450,8 @@ export function StudySession({
             <button
               type="button"
               onClick={onExit}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-[13.5px] font-extrabold text-white shadow-[var(--sh)]"
-              style={{ background: 'var(--g)' }}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full text-[13.5px] font-extrabold text-[var(--pad)] shadow-sm"
+              style={{ background: 'var(--gp)' }}
             >
               <span>Kembali</span>
             </button>
@@ -397,22 +462,22 @@ export function StudySession({
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative z-10 flex min-h-screen flex-col">
       {/* Study Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--ln)] bg-[#FFF6EC]/92 backdrop-blur-md">
-        <div className="mx-auto flex h-[58px] max-w-[840px] items-center gap-3 px-4">
+      <header className="sticky top-0 z-30 border-b border-white/60 bg-[#E9E5FA]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[60px] max-w-[820px] items-center gap-3 px-4">
           <button
             type="button"
             onClick={onExit}
             aria-label="Keluar sesi belajar"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--ln)] bg-white px-3 text-xs font-extrabold text-[var(--ink)] hover:bg-[var(--vs)]"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-extrabold text-[var(--ink)] shadow-[var(--sh)] hover:-translate-y-0.5"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Kembali</span>
           </button>
 
           <div className="min-w-0 flex-1 text-center">
-            <b className="font-display block truncate text-[15px] font-extrabold text-[var(--ink)]">
+            <b className="font-display block truncate text-[15.5px] font-extrabold text-[var(--ink)]">
               {deck.title}
             </b>
             <small className="block text-[11px] font-bold text-[var(--mu)]">
@@ -420,88 +485,118 @@ export function StudySession({
             </small>
           </div>
 
-          <span className="tabular-nums rounded-[10px] bg-[var(--vs)] px-3 py-1 text-xs font-extrabold text-[var(--v2)]">
+          <span className="tabular-nums font-display rounded-full bg-[var(--nav)] px-3.5 py-1.5 text-xs font-bold text-white">
             {mode === 'match'
               ? `${matchedWordIds.length}/${matchTotalPairs}`
               : `${Math.min(index + 1, totalSteps)}/${totalSteps}`}
           </span>
         </div>
 
-        <div className="mx-auto max-w-[840px] px-4 pb-2.5">
-          <div className="h-2 overflow-hidden rounded-full bg-[#EDE4F8]">
+        <div className="mx-auto max-w-[820px] px-4 pb-2.5">
+          <div className="h-2.5 overflow-hidden rounded-full bg-white/75">
             <div
               className="h-full rounded-full transition-all duration-300"
-              style={{ width: `${progressPct}%`, background: 'var(--g)' }}
+              style={{
+                width: `${progressPct}%`,
+                background: 'linear-gradient(90deg, #FFD3AC, var(--pa2))',
+              }}
             />
           </div>
         </div>
       </header>
 
       {/* Study Body */}
-      <main className="mx-auto flex w-full max-w-[840px] flex-1 flex-col justify-center px-4 py-6">
-        {/* 1. FLASHCARD MODE */}
-        {mode === 'flashcard' && currentWord && (
+      <main className="mx-auto flex w-full max-w-[820px] flex-1 flex-col justify-center px-4 py-6">
+        {/* 1. FLASHCARD / IMBASAN MODE WITH 3D DISNEY PIXAR ILLUSTRATIONS */}
+        {mode === 'flashcard' && currentWord && currentWordArt && (
           <div className="mx-auto w-full max-w-[520px]">
             <div className="flashcard-scene">
               <div
                 role="button"
                 tabIndex={0}
-                onClick={() => setIsFlipped((f) => !f)}
+                onClick={handleFlipCard}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') setIsFlipped((f) => !f);
+                  if (e.key === 'Enter') handleFlipCard();
                 }}
                 aria-label={
                   isFlipped
                     ? `Maksud: ${currentWord.meaning}. Klik untuk pusing ke hadapan.`
                     : `Perkataan: ${currentWord.word}. Klik untuk lihat maksud.`
                 }
-                className={`flashcard-card h-[290px] w-full cursor-pointer ${
+                className={`flashcard-card h-[416px] sm:h-[430px] w-full cursor-pointer ${
                   isFlipped ? 'is-flipped' : ''
                 }`}
               >
-                {/* Front */}
-                <div className="flashcard-face flex flex-col items-center justify-center gap-2.5 rounded-[26px] border-2 border-[var(--l2)] bg-white p-6 text-center shadow-[0_24px_50px_-18px_rgb(43_34_96_/_0.28)]">
-                  <span className="text-[11px] font-extrabold tracking-widest text-[var(--fa)] uppercase">
-                    Bahasa Inggeris
-                  </span>
-                  <span className="font-display text-[36px] font-extrabold leading-tight text-[var(--ink)]">
-                    {currentWord.word}
-                  </span>
-                  {currentWord.phonetic && (
-                    <span className="text-sm font-semibold text-[var(--mu)]">
-                      {currentWord.phonetic}
+                {/* Front Face: 3D Pixar Illustration + Word + Instant Speak */}
+                <div className="flashcard-face flex flex-col items-center justify-between gap-2 rounded-[32px] bg-white p-5 sm:p-6 text-center shadow-[var(--sh2)]">
+                  <div className="relative w-full max-w-[290px] overflow-hidden rounded-[22px] border-2 border-[#EDE9FE] bg-[#F5F2FE] shadow-sm">
+                    <PixarIllustration
+                      src={currentWordArt.src}
+                      alt={currentWordArt.alt}
+                      fallbackEmoji={deck.icon}
+                      eager
+                      className="h-[164px] sm:h-[176px] w-full"
+                    />
+                  </div>
+
+                  <div className="flex flex-col items-center gap-1">
+                    <span className="text-[10.5px] font-extrabold tracking-[0.14em] text-[var(--fa)] uppercase">
+                      Bahasa Inggeris
                     </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      speakEnglishWord(currentWord.word);
-                    }}
-                    aria-label={`Dengar sebutan ${currentWord.word}`}
-                    className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--ss)] px-3.5 text-xs font-extrabold text-[var(--sd)]"
-                  >
-                    <Volume2 className="h-4 w-4" aria-hidden="true" />
-                    <span>Sebut</span>
-                  </button>
-                  <span className="mt-2 text-[11.5px] font-bold text-[var(--fa)]">
-                    Klik kad atau tekan Ruang (Space) untuk pusing
-                  </span>
+                    <span className="font-display text-[30px] sm:text-[34px] font-extrabold leading-tight text-[var(--ink)]">
+                      {currentWord.word}
+                    </span>
+                    {currentWord.phonetic && (
+                      <span className="text-sm font-semibold text-[var(--mu)]">
+                        {currentWord.phonetic}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerSpeak(currentWord.word);
+                      }}
+                      aria-label={`Dengar sebutan ${currentWord.word}`}
+                      className={`inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-xs font-extrabold transition-all active:scale-95 ${
+                        isSpeaking
+                          ? 'bg-[var(--vi)] text-white shadow-sm ring-2 ring-[var(--vi)]/35'
+                          : 'bg-[var(--ss)] text-[var(--sd)] hover:scale-105'
+                      }`}
+                    >
+                      <Volume2 className="h-4 w-4" aria-hidden="true" />
+                      <span>{isSpeaking ? 'Menyebut...' : 'Sebut'}</span>
+                    </button>
+                    <span className="text-[11px] font-bold text-[var(--fa)]">
+                      Klik kad atau tekan Ruang (Space) untuk pusing
+                    </span>
+                  </div>
                 </div>
 
-                {/* Back */}
+                {/* Back Face: 3D Pixar Thumbnail + Malay Meaning + Example Sentence */}
                 <div
-                  className="flashcard-face flashcard-back flex flex-col items-center justify-center gap-3 rounded-[26px] p-6 text-center text-white shadow-[0_24px_50px_-18px_rgb(43_34_96_/_0.35)]"
-                  style={{ background: 'linear-gradient(140deg, #5B3DF0, #A03FE8 55%, #E83A8C)' }}
+                  className="flashcard-face flashcard-back flex flex-col items-center justify-center gap-3 rounded-[32px] p-6 text-center text-white shadow-[var(--sh2)]"
+                  style={{ background: 'linear-gradient(140deg, #9C8DF7, #7C6FF0 55%, #6353DA)' }}
                 >
-                  <span className="text-[11px] font-extrabold tracking-widest text-white/75 uppercase">
+                  <PixarIllustration
+                    src={currentWordArt.src}
+                    alt={currentWordArt.alt}
+                    fallbackEmoji={deck.icon}
+                    eager
+                    className="h-[96px] w-[128px] rounded-[18px] border-2 border-white/40 shadow-md"
+                  />
+
+                  <span className="text-[10.5px] font-extrabold tracking-[0.14em] text-white/80 uppercase">
                     Maksud Bahasa Melayu
                   </span>
-                  <span className="font-display text-[34px] font-extrabold leading-tight">
+                  <span className="font-display text-[32px] sm:text-[34px] font-extrabold leading-tight">
                     {currentWord.meaning}
                   </span>
                   {currentWord.pos && (
-                    <span className="rounded-full bg-white/20 px-3.5 py-1 text-xs font-extrabold">
+                    <span className="rounded-full bg-white/22 px-3.5 py-1 text-xs font-extrabold">
                       {currentWord.pos}
                     </span>
                   )}
@@ -514,13 +609,17 @@ export function StudySession({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      speakEnglishWord(currentWord.example || currentWord.word);
+                      triggerSpeak(currentWord.example || currentWord.word);
                     }}
-                    aria-label={`Dengar sebutan ${currentWord.word}`}
-                    className="mt-1 inline-flex h-8 items-center gap-1.5 rounded-xl bg-white/20 px-3 text-xs font-extrabold text-white hover:bg-white/30"
+                    aria-label={`Dengar ayat ${currentWord.word}`}
+                    className={`mt-1 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold transition-all active:scale-95 ${
+                      isSpeaking
+                        ? 'bg-white text-[var(--v2)] shadow-sm'
+                        : 'bg-white/22 text-white hover:bg-white/32'
+                    }`}
                   >
                     <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Dengar Ayat</span>
+                    <span>{isSpeaking ? 'Menyebut...' : 'Dengar Ayat'}</span>
                   </button>
                 </div>
               </div>
@@ -529,16 +628,22 @@ export function StudySession({
             <div className="mt-5 grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => advanceWithOutcome(currentWord, false)}
-                className="flex h-[52px] items-center justify-center gap-2 rounded-2xl border-[1.5px] border-[var(--re)]/30 bg-[var(--rs)] text-[14.5px] font-extrabold text-[var(--rd)] transition-transform active:scale-95"
+                onClick={() => {
+                  playToneFeedback('bad', soundEnabled);
+                  advanceWithOutcome(currentWord, false);
+                }}
+                className="flex h-[54px] items-center justify-center gap-2 rounded-full bg-[var(--rs)] font-display text-[15px] font-bold text-[var(--rd)] shadow-xs transition-transform active:scale-95"
               >
                 <XCircle className="h-5 w-5" aria-hidden="true" />
                 <span>Belum Ingat</span>
               </button>
               <button
                 type="button"
-                onClick={() => advanceWithOutcome(currentWord, true)}
-                className="flex h-[52px] items-center justify-center gap-2 rounded-2xl border-[1.5px] border-[var(--gr)]/35 bg-[var(--gs)] text-[14.5px] font-extrabold text-[var(--gd)] transition-transform active:scale-95"
+                onClick={() => {
+                  playToneFeedback('good', soundEnabled);
+                  advanceWithOutcome(currentWord, true);
+                }}
+                className="flex h-[54px] items-center justify-center gap-2 rounded-full bg-[var(--gs)] font-display text-[15px] font-bold text-[var(--gd)] shadow-xs transition-transform active:scale-95"
               >
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                 <span>Ingat!</span>
@@ -548,9 +653,16 @@ export function StudySession({
         )}
 
         {/* 2. QUIZ MODE */}
-        {mode === 'quiz' && quizQuestions[index] && (
+        {mode === 'quiz' && quizQuestions[index] && currentWordArt && (
           <div className="mx-auto w-full max-w-[600px]">
-            <div className="mb-4 flex flex-col items-center gap-2 rounded-[22px] border-2 border-[var(--l2)] bg-white p-6 text-center shadow-[var(--sh)]">
+            <div className="mb-4 flex flex-col items-center gap-2.5 rounded-[28px] bg-white p-6 text-center shadow-[var(--sh)]">
+              <PixarIllustration
+                src={currentWordArt.src}
+                alt={currentWordArt.alt}
+                fallbackEmoji={deck.icon}
+                eager
+                className="h-[100px] w-[136px] rounded-[18px] border border-[var(--ln)] shadow-xs"
+              />
               <span className="text-xs font-extrabold text-[var(--mu)]">
                 Apakah maksud perkataan ini?
               </span>
@@ -564,16 +676,20 @@ export function StudySession({
               )}
               <button
                 type="button"
-                onClick={() => speakEnglishWord(quizQuestions[index].word.word)}
+                onClick={() => triggerSpeak(quizQuestions[index].word.word)}
                 aria-label={`Dengar sebutan ${quizQuestions[index].word.word}`}
-                className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--ss)] px-3.5 text-xs font-extrabold text-[var(--sd)]"
+                className={`mt-1 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold transition-all active:scale-95 ${
+                  isSpeaking
+                    ? 'bg-[var(--vi)] text-white'
+                    : 'bg-[var(--ss)] text-[var(--sd)]'
+                }`}
               >
                 <Volume2 className="h-4 w-4" aria-hidden="true" />
-                <span>Dengar Sebutan</span>
+                <span>{isSpeaking ? 'Menyebut...' : 'Dengar Sebutan'}</span>
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {quizQuestions[index].options.map((opt, idx) => {
                 const keyLetter = ['A', 'B', 'C', 'D'][idx];
                 const isSelected = selectedOptionId === opt.id;
@@ -586,17 +702,17 @@ export function StudySession({
                     type="button"
                     disabled={selectedOptionId !== null}
                     onClick={() => handleSelectOption(opt.id, opt.isCorrect)}
-                    className={`flex min-h-[62px] items-center gap-3 rounded-2xl border-2 p-3.5 text-left text-[14px] font-bold transition-all ${
+                    className={`flex min-h-[66px] items-center gap-3 rounded-[22px] p-4 text-left text-[14px] font-bold shadow-[var(--sh)] transition-all ${
                       revealCorrect
-                        ? 'border-[var(--gr)] bg-[var(--gs)] text-[var(--gd)]'
+                        ? 'bg-[var(--gs)] text-[var(--gd)] ring-3 ring-[var(--gr)]'
                         : revealWrong
-                        ? 'animate-shake border-[var(--re)] bg-[var(--rs)] text-[var(--rd)]'
+                        ? 'animate-shake bg-[var(--rs)] text-[var(--rd)] ring-3 ring-[var(--re)]'
                         : selectedOptionId !== null
-                        ? 'border-[var(--l2)] bg-white opacity-55'
-                        : 'border-[var(--l2)] bg-white text-[var(--ink)] hover:border-[var(--vi)]'
+                        ? 'bg-white opacity-55'
+                        : 'bg-white text-[var(--ink)] hover:-translate-y-0.5'
                     }`}
                   >
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[var(--vs)] text-xs font-extrabold text-[var(--v2)]">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--vs)] text-xs font-extrabold text-[var(--v2)]">
                       {keyLetter}
                     </span>
                     <span className="flex-1">{opt.label}</span>
@@ -610,11 +726,11 @@ export function StudySession({
         {/* 3. MATCH MODE */}
         {mode === 'match' && (
           <div className="mx-auto w-full max-w-[680px]">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3.5 flex items-center justify-between">
               <span className="text-sm font-extrabold text-[var(--ink)]">
                 Padankan perkataan Inggeris dengan maksud Bahasa Melayu
               </span>
-              <span className="tabular-nums font-display rounded-xl bg-[var(--vs)] px-3.5 py-1.5 text-base font-extrabold text-[var(--v2)]">
+              <span className="tabular-nums font-display rounded-full bg-[var(--nav)] px-4 py-1 text-base font-bold text-white">
                 {elapsedMatchSec}s
               </span>
             </div>
@@ -631,14 +747,14 @@ export function StudySession({
                     type="button"
                     disabled={isMatched}
                     onClick={() => handleTileClick(tile)}
-                    className={`min-h-[76px] rounded-[15px] border-2 p-3 text-center text-[13.5px] font-extrabold transition-all ${
+                    className={`min-h-[78px] rounded-[20px] p-3 text-center text-[13.5px] font-extrabold shadow-[var(--sh)] transition-all ${
                       isMatched
                         ? 'pointer-events-none scale-90 opacity-0'
                         : isBad
-                        ? 'animate-shake border-[var(--re)] bg-[var(--rs)] text-[var(--rd)]'
+                        ? 'animate-shake bg-[var(--rs)] text-[var(--rd)] ring-3 ring-[var(--re)]'
                         : isSelected
-                        ? 'border-[var(--vi)] bg-[var(--vs)] text-[var(--v2)]'
-                        : 'border-[var(--l2)] bg-white text-[var(--ink)] hover:border-[#C3B1F7]'
+                        ? 'bg-[var(--vs)] text-[var(--v2)] ring-3 ring-[var(--vi)]'
+                        : 'bg-white text-[var(--ink)] hover:-translate-y-0.5'
                     }`}
                   >
                     {tile.text}
@@ -650,31 +766,42 @@ export function StudySession({
         )}
 
         {/* 4. SPELL MODE */}
-        {mode === 'spell' && currentWord && (
+        {mode === 'spell' && currentWord && currentWordArt && (
           <div className="mx-auto w-full max-w-[520px]">
-            <div className="mb-4 flex flex-col items-center gap-2 rounded-[22px] border-2 border-[var(--l2)] bg-white p-6 text-center shadow-[var(--sh)]">
+            <div className="mb-4 flex flex-col items-center gap-2 rounded-[28px] bg-white p-6 text-center shadow-[var(--sh)]">
+              <PixarIllustration
+                src={currentWordArt.src}
+                alt={currentWordArt.alt}
+                fallbackEmoji={deck.icon}
+                eager
+                className="h-[96px] w-[130px] rounded-[18px] border border-[var(--ln)] shadow-xs"
+              />
               <span className="text-xs font-extrabold text-[var(--mu)]">
                 Taip ejaan Bahasa Inggeris bagi maksud ini:
               </span>
               <h2 className="font-display text-[30px] font-extrabold text-[var(--ink)]">
                 {currentWord.meaning}
               </h2>
-              <div className="font-display mt-1 text-[22px] font-extrabold tracking-[0.14em] text-[var(--v2)]">
+              <div className="font-display mt-1 text-[22px] font-extrabold tracking-[0.16em] text-[var(--v2)]">
                 {showFullHint ? currentWord.word : buildMaskedHint(currentWord.word)}
               </div>
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
-                  onClick={() => speakEnglishWord(currentWord.word)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--ss)] px-3.5 text-xs font-extrabold text-[var(--sd)]"
+                  onClick={() => triggerSpeak(currentWord.word)}
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold transition-all active:scale-95 ${
+                    isSpeaking
+                      ? 'bg-[var(--vi)] text-white'
+                      : 'bg-[var(--ss)] text-[var(--sd)]'
+                  }`}
                 >
                   <Volume2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Sebut</span>
+                  <span>{isSpeaking ? 'Menyebut...' : 'Sebut'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowFullHint(true)}
-                  className="inline-flex h-9 items-center rounded-xl bg-[var(--as)] px-3.5 text-xs font-extrabold text-[var(--ad)]"
+                  className="inline-flex h-9 items-center rounded-full bg-[var(--as)] px-4 text-xs font-extrabold text-[var(--ad)]"
                 >
                   Tunjuk Jawapan
                 </button>
@@ -690,13 +817,13 @@ export function StudySession({
                 placeholder="Taip ejaan di sini..."
                 aria-label="Input ejaan Bahasa Inggeris"
                 autoFocus
-                className="h-[52px] flex-1 rounded-2xl border-2 border-[var(--l2)] bg-white px-4 text-center text-base font-extrabold text-[var(--ink)] focus:border-[var(--vi)] focus:outline-none"
+                className="h-[54px] flex-1 rounded-full bg-white px-5 text-center text-base font-extrabold text-[var(--ink)] shadow-[var(--sh)] focus:ring-2 focus:ring-[var(--vi)] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={spellFeedback !== 'idle' || spellInput.trim().length === 0}
-                className="h-[52px] rounded-2xl px-6 text-sm font-extrabold text-white shadow-[var(--sh)] disabled:opacity-50"
-                style={{ background: 'var(--g)' }}
+                className="h-[54px] rounded-full px-6 font-display text-[15px] font-bold text-[var(--pad)] shadow-sm disabled:opacity-50"
+                style={{ background: 'var(--gp)' }}
               >
                 Semak
               </button>
@@ -716,9 +843,16 @@ export function StudySession({
         )}
 
         {/* 5. JUMBLE MODE */}
-        {mode === 'jumble' && currentWord && (
+        {mode === 'jumble' && currentWord && currentWordArt && (
           <div className="mx-auto w-full max-w-[540px]">
-            <div className="mb-4 flex flex-col items-center gap-1.5 rounded-[22px] border-2 border-[var(--l2)] bg-white p-5 text-center shadow-[var(--sh)]">
+            <div className="mb-4 flex flex-col items-center gap-1.5 rounded-[28px] bg-white p-5 text-center shadow-[var(--sh)]">
+              <PixarIllustration
+                src={currentWordArt.src}
+                alt={currentWordArt.alt}
+                fallbackEmoji={deck.icon}
+                eager
+                className="mb-1 h-[90px] w-[122px] rounded-[16px] border border-[var(--ln)] shadow-xs"
+              />
               <span className="text-xs font-extrabold text-[var(--mu)]">
                 Susun huruf menjadi perkataan Inggeris untuk:
               </span>
@@ -727,17 +861,21 @@ export function StudySession({
               </h2>
               <button
                 type="button"
-                onClick={() => speakEnglishWord(currentWord.word)}
-                className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--ss)] px-3.5 text-xs font-extrabold text-[var(--sd)]"
+                onClick={() => triggerSpeak(currentWord.word)}
+                className={`mt-1 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold transition-all active:scale-95 ${
+                  isSpeaking
+                    ? 'bg-[var(--vi)] text-white'
+                    : 'bg-[var(--ss)] text-[var(--sd)]'
+                }`}
               >
                 <Volume2 className="h-4 w-4" aria-hidden="true" />
-                <span>Sebut</span>
+                <span>{isSpeaking ? 'Menyebut...' : 'Sebut'}</span>
               </button>
             </div>
 
             {/* Answer Tray */}
             <div
-              className="mb-4 flex min-h-[62px] flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--l2)] bg-white/75 p-2.5"
+              className="mb-4 flex min-h-[62px] flex-wrap items-center justify-center gap-2 rounded-[22px] border-2 border-dashed border-[var(--l2)] bg-white/70 p-2.5"
               aria-label="Ruangan jawapan susun huruf"
             >
               {jumblePickedIds.length === 0 ? (
@@ -756,8 +894,8 @@ export function StudySession({
                       onClick={() =>
                         setJumblePickedIds((prev) => prev.filter((item) => item !== id))
                       }
-                      className="font-display grid h-11 w-11 place-items-center rounded-[13px] text-[19px] font-extrabold text-white shadow-xs"
-                      style={{ background: 'var(--g)' }}
+                      className="font-display grid h-11 w-11 place-items-center rounded-[16px] text-[19px] font-extrabold text-white shadow-xs"
+                      style={{ background: 'linear-gradient(140deg, #8E7FF5, var(--v2))' }}
                     >
                       {letter.char}
                     </button>
@@ -776,8 +914,8 @@ export function StudySession({
                     type="button"
                     disabled={used || jumbleFeedback !== 'idle'}
                     onClick={() => setJumblePickedIds((prev) => [...prev, letter.id])}
-                    className={`font-display grid h-11 w-11 place-items-center rounded-[13px] border-2 border-[var(--l2)] bg-white text-[19px] font-extrabold text-[var(--ink)] transition-opacity ${
-                      used ? 'pointer-events-none opacity-20' : 'hover:border-[var(--vi)]'
+                    className={`font-display grid h-11 w-11 place-items-center rounded-[16px] bg-white text-[19px] font-extrabold text-[var(--ink)] shadow-[var(--sh)] transition-all ${
+                      used ? 'pointer-events-none opacity-20' : 'hover:-translate-y-0.5'
                     }`}
                   >
                     {letter.char}
@@ -791,7 +929,7 @@ export function StudySession({
                 type="button"
                 disabled={jumbleFeedback !== 'idle' || jumblePickedIds.length === 0}
                 onClick={() => setJumblePickedIds([])}
-                className="h-11 rounded-xl border border-[var(--l2)] bg-white px-5 text-xs font-extrabold text-[var(--mu)] disabled:opacity-50"
+                className="h-11 rounded-full bg-white px-5 text-xs font-extrabold text-[var(--mu)] shadow-[var(--sh)] disabled:opacity-50"
               >
                 Kosongkan
               </button>
@@ -802,8 +940,8 @@ export function StudySession({
                   jumblePickedIds.length < currentJumbleLetters.length
                 }
                 onClick={handleJumbleCheck}
-                className="h-11 rounded-xl px-6 text-sm font-extrabold text-white shadow-[var(--sh)] disabled:opacity-50"
-                style={{ background: 'var(--g)' }}
+                className="h-11 rounded-full px-6 font-display text-[14px] font-bold text-[var(--pad)] shadow-sm disabled:opacity-50"
+                style={{ background: 'var(--gp)' }}
               >
                 Semak Susunan
               </button>
@@ -825,13 +963,15 @@ export function StudySession({
         {/* 6. LISTEN MODE */}
         {mode === 'listen' && quizQuestions[index] && (
           <div className="mx-auto w-full max-w-[600px]">
-            <div className="mb-4 flex flex-col items-center rounded-[22px] border-2 border-[var(--l2)] bg-white p-6 text-center shadow-[var(--sh)]">
+            <div className="mb-4 flex flex-col items-center rounded-[28px] bg-white p-6 text-center shadow-[var(--sh)]">
               <button
                 type="button"
-                onClick={() => speakEnglishWord(quizQuestions[index].word.word)}
+                onClick={() => triggerSpeak(quizQuestions[index].word.word)}
                 aria-label="Dengar sebutan perkataan"
-                className="mb-3 grid h-[88px] w-[88px] place-items-center rounded-full text-white shadow-[var(--sh)] transition-transform active:scale-95"
-                style={{ background: 'var(--g)' }}
+                className={`mb-3 grid h-24 w-24 place-items-center rounded-full text-white shadow-[var(--sh2)] transition-transform hover:scale-105 active:scale-95 ${
+                  isSpeaking ? 'ring-4 ring-[var(--vi)]/35' : ''
+                }`}
+                style={{ background: 'linear-gradient(140deg, #8E7FF5, var(--v2))' }}
               >
                 <Volume2 className="h-10 w-10" aria-hidden="true" />
               </button>
@@ -845,7 +985,7 @@ export function StudySession({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {quizQuestions[index].options.map((opt, idx) => {
                 const keyLetter = ['A', 'B', 'C', 'D'][idx];
                 const isSelected = selectedOptionId === opt.id;
@@ -858,17 +998,17 @@ export function StudySession({
                     type="button"
                     disabled={selectedOptionId !== null}
                     onClick={() => handleSelectOption(opt.id, opt.isCorrect)}
-                    className={`flex min-h-[62px] items-center gap-3 rounded-2xl border-2 p-3.5 text-left text-[14px] font-bold transition-all ${
+                    className={`flex min-h-[66px] items-center gap-3 rounded-[22px] p-4 text-left text-[14px] font-bold shadow-[var(--sh)] transition-all ${
                       revealCorrect
-                        ? 'border-[var(--gr)] bg-[var(--gs)] text-[var(--gd)]'
+                        ? 'bg-[var(--gs)] text-[var(--gd)] ring-3 ring-[var(--gr)]'
                         : revealWrong
-                        ? 'animate-shake border-[var(--re)] bg-[var(--rs)] text-[var(--rd)]'
+                        ? 'animate-shake bg-[var(--rs)] text-[var(--rd)] ring-3 ring-[var(--re)]'
                         : selectedOptionId !== null
-                        ? 'border-[var(--l2)] bg-white opacity-55'
-                        : 'border-[var(--l2)] bg-white text-[var(--ink)] hover:border-[var(--vi)]'
+                        ? 'bg-white opacity-55'
+                        : 'bg-white text-[var(--ink)] hover:-translate-y-0.5'
                     }`}
                   >
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[var(--vs)] text-xs font-extrabold text-[var(--v2)]">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--vs)] text-xs font-extrabold text-[var(--v2)]">
                       {keyLetter}
                     </span>
                     <span className="flex-1">{opt.label}</span>

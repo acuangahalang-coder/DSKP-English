@@ -9,6 +9,7 @@ interface DeckBuilderViewProps {
   editingDeck: Deck | null;
   activeProfileName: string;
   onSaveDeck: (deck: Deck) => void;
+  onImportDecks?: (decks: Deck[]) => void;
   onCancelEdit: () => void;
   onOpenDeck: (deck: Deck) => void;
   onDeleteDeck: (deck: Deck) => void;
@@ -29,6 +30,7 @@ export function DeckBuilderView({
   editingDeck,
   activeProfileName,
   onSaveDeck,
+  onImportDecks,
   onCancelEdit,
   onOpenDeck,
   onDeleteDeck,
@@ -143,19 +145,80 @@ export function DeckBuilderView({
       try {
         const parsed = JSON.parse(String(reader.result));
         if (!Array.isArray(parsed)) throw new Error('Format tidak sah');
-        let importedCount = 0;
+        const importedDecks: Deck[] = [];
         for (const item of parsed) {
-          if (item && typeof item.title === 'string' && Array.isArray(item.words) && item.words.length >= 2) {
-            onSaveDeck({
-              ...item,
-              id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              isCustom: true,
-              createdBy: activeProfileName,
-            });
-            importedCount += 1;
+          if (item && typeof item.title === 'string' && Array.isArray(item.words)) {
+            const validWords: VocabWord[] = (item.words as unknown[])
+              .filter(
+                (w: unknown): w is { id?: string; word: string; meaning: string; example?: string } =>
+                  Boolean(
+                    w &&
+                      typeof (w as { word?: unknown }).word === 'string' &&
+                      typeof (w as { meaning?: unknown }).meaning === 'string' &&
+                      (w as { word: string }).word.trim().length > 0 &&
+                      (w as { meaning: string }).meaning.trim().length > 0
+                  )
+              )
+              .map((w: { id?: string; word: string; meaning: string; example?: string }, idx: number) => ({
+                id:
+                  typeof w.id === 'string' && w.id.trim().length > 0
+                    ? w.id
+                    : `cw-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+                word: w.word.trim(),
+                meaning: w.meaning.trim(),
+                example: typeof w.example === 'string' && w.example.trim() ? w.example.trim() : undefined,
+              }));
+
+            if (item.title.trim().length >= 2 && validWords.length >= 2) {
+              const rawYear = Number(item.year);
+              const validYear: YearLevel =
+                rawYear >= 1 && rawYear <= 6 ? (rawYear as YearLevel) : 4;
+              const fallbackHue = DECK_HUES[validYear % DECK_HUES.length];
+              importedDecks.push({
+                id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                title: item.title.trim(),
+                description:
+                  typeof item.description === 'string' && item.description.trim()
+                    ? item.description.trim()
+                    : `Dek kosa kata khas Tahun ${validYear} oleh ${activeProfileName}.`,
+                year: validYear,
+                theme:
+                  typeof item.theme === 'string' && item.theme.trim()
+                    ? item.theme.trim()
+                    : 'World of Knowledge',
+                cefrLevel:
+                  typeof item.cefrLevel === 'string' && item.cefrLevel.trim()
+                    ? item.cefrLevel.trim()
+                    : cefrForYear(validYear),
+                icon:
+                  typeof item.icon === 'string' && item.icon.trim()
+                    ? item.icon.trim()
+                    : DECK_ICONS[0],
+                gradient:
+                  typeof item.gradient === 'string' && item.gradient.trim()
+                    ? item.gradient
+                    : fallbackHue.gradient,
+                accent:
+                  typeof item.accent === 'string' && item.accent.trim()
+                    ? item.accent
+                    : fallbackHue.accent,
+                isCustom: true,
+                createdBy: activeProfileName,
+                words: validWords,
+              });
+            }
           }
         }
-        onNotify(`${importedCount} dek berjaya diimport.`, 'success');
+        if (importedDecks.length === 0) {
+          onNotify('Tiada dek sah ditemui dalam fail JSON.', 'error');
+          return;
+        }
+        if (onImportDecks) {
+          onImportDecks(importedDecks);
+        } else {
+          importedDecks.forEach((d) => onSaveDeck(d));
+          onNotify(`${importedDecks.length} dek berjaya diimport.`, 'success');
+        }
       } catch {
         onNotify('Fail JSON tidak sah. Sila semak format fail.', 'error');
       }
@@ -181,13 +244,13 @@ export function DeckBuilderView({
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--l2)] bg-white px-3.5 text-xs font-extrabold text-[var(--ink)] hover:bg-[var(--vs)]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-extrabold text-[var(--ink)] shadow-[var(--sh)] hover:bg-[var(--vs)]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Eksport JSON</span>
             </button>
           )}
-          <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--l2)] bg-white px-3.5 text-xs font-extrabold text-[var(--ink)] hover:bg-[var(--vs)]">
+          <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-white px-4 text-xs font-extrabold text-[var(--ink)] shadow-[var(--sh)] hover:bg-[var(--vs)]">
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Import JSON</span>
             <input type="file" accept="application/json" onChange={handleImportJson} className="sr-only" />
@@ -197,7 +260,7 @@ export function DeckBuilderView({
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-5 rounded-[24px] border-[1.5px] border-[var(--ln)] bg-white p-5 md:p-6 shadow-[var(--sh)]"
+        className="space-y-5 rounded-[26px] bg-white p-5 md:p-6 shadow-[var(--sh)]"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="block">
@@ -209,7 +272,7 @@ export function DeckBuilderView({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Contoh: Unit 7 — Helping Out"
-              className="h-[42px] w-full rounded-[13px] border-[1.5px] border-[var(--l2)] bg-white px-3.5 text-sm font-semibold text-[var(--ink)] focus:border-[var(--vi)] focus:outline-none"
+              className="h-11 w-full rounded-2xl border-[1.5px] border-[var(--l2)] bg-[var(--s2)] px-4 text-sm font-semibold text-[var(--ink)] focus:border-[var(--vi)] focus:bg-white focus:outline-none"
             />
           </label>
 
@@ -219,7 +282,7 @@ export function DeckBuilderView({
               <select
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value) as YearLevel)}
-                className="h-[42px] w-full rounded-[13px] border-[1.5px] border-[var(--l2)] bg-white px-3 text-sm font-bold text-[var(--ink)] focus:border-[var(--vi)] focus:outline-none"
+                className="h-11 w-full rounded-2xl border-[1.5px] border-[var(--l2)] bg-[var(--s2)] px-3.5 text-sm font-bold text-[var(--ink)] focus:border-[var(--vi)] focus:bg-white focus:outline-none"
               >
                 {[1, 2, 3, 4, 5, 6].map((y) => (
                   <option key={y} value={y}>
@@ -234,7 +297,7 @@ export function DeckBuilderView({
               <select
                 value={theme}
                 onChange={(e) => setTheme(e.target.value)}
-                className="h-[42px] w-full rounded-[13px] border-[1.5px] border-[var(--l2)] bg-white px-3 text-sm font-bold text-[var(--ink)] focus:border-[var(--vi)] focus:outline-none"
+                className="h-11 w-full rounded-2xl border-[1.5px] border-[var(--l2)] bg-[var(--s2)] px-3.5 text-sm font-bold text-[var(--ink)] focus:border-[var(--vi)] focus:bg-white focus:outline-none"
               >
                 <option value="World of Self, Family and Friends">Self, Family &amp; Friends</option>
                 <option value="World of Stories">World of Stories</option>
@@ -253,7 +316,7 @@ export function DeckBuilderView({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Nyatakan topik atau objektif latihan kosa kata..."
-            className="h-[42px] w-full rounded-[13px] border-[1.5px] border-[var(--l2)] bg-white px-3.5 text-sm font-semibold text-[var(--ink)] focus:border-[var(--vi)] focus:outline-none"
+            className="h-11 w-full rounded-2xl border-[1.5px] border-[var(--l2)] bg-[var(--s2)] px-4 text-sm font-semibold text-[var(--ink)] focus:border-[var(--vi)] focus:bg-white focus:outline-none"
           />
         </label>
 
@@ -269,10 +332,10 @@ export function DeckBuilderView({
                   onClick={() => setIcon(ic)}
                   aria-label={`Pilih ikon ${ic}`}
                   aria-pressed={icon === ic}
-                  className={`grid h-10 w-10 place-items-center rounded-xl border-2 text-lg transition-colors ${
+                  className={`grid h-10 w-10 place-items-center rounded-2xl text-lg transition-transform hover:scale-105 ${
                     icon === ic
-                      ? 'border-[var(--vi)] bg-[var(--vs)]'
-                      : 'border-[var(--ln)] bg-white hover:border-[#D9C6F5]'
+                      ? 'bg-[var(--vs)] ring-2 ring-[var(--vi)]'
+                      : 'bg-[var(--s2)] hover:bg-[var(--s3)]'
                   }`}
                 >
                   {ic}
@@ -312,7 +375,7 @@ export function DeckBuilderView({
             <button
               type="button"
               onClick={() => setWords((prev) => [...prev, emptyWordRow(prev.length + 1)])}
-              className="inline-flex h-8 items-center gap-1 rounded-lg bg-[var(--vs)] px-3 text-xs font-extrabold text-[var(--v2)]"
+              className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--vs)] px-3.5 text-xs font-extrabold text-[var(--v2)]"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Tambah Baris</span>
@@ -323,9 +386,9 @@ export function DeckBuilderView({
             {words.map((w, idx) => (
               <div
                 key={w.id}
-                className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--ln)] bg-[var(--bg)]/50 p-2.5 md:flex-nowrap"
+                className="flex flex-wrap items-center gap-2 rounded-[20px] bg-[var(--s2)] p-2.5 md:flex-nowrap"
               >
-                <span className="tabular-nums grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[var(--vs)] text-xs font-extrabold text-[var(--v2)]">
+                <span className="tabular-nums grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--vs)] text-xs font-extrabold text-[var(--v2)]">
                   {idx + 1}
                 </span>
                 <input
@@ -357,7 +420,7 @@ export function DeckBuilderView({
                     type="button"
                     onClick={() => setWords((prev) => prev.filter((_, i) => i !== idx))}
                     aria-label={`Buang baris ${idx + 1}`}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--rs)] text-[var(--rd)] hover:brightness-95"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--rs)] text-[var(--rd)] hover:brightness-95"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -370,7 +433,7 @@ export function DeckBuilderView({
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-xl border border-[var(--re)]/30 bg-[var(--rs)] px-4 py-2.5 text-xs font-extrabold text-[var(--rd)]"
+            className="rounded-2xl bg-[var(--rs)] px-4 py-2.5 text-xs font-extrabold text-[var(--rd)]"
           >
             {errorMsg}
           </div>
@@ -381,15 +444,15 @@ export function DeckBuilderView({
             <button
               type="button"
               onClick={onCancelEdit}
-              className="h-11 rounded-xl border border-[var(--l2)] bg-white px-5 text-xs font-extrabold text-[var(--mu)]"
+              className="h-11 rounded-full bg-[var(--s2)] px-5 text-xs font-extrabold text-[var(--mu)]"
             >
               Batal Suntingan
             </button>
           )}
           <button
             type="submit"
-            className="h-11 rounded-xl px-6 text-sm font-extrabold text-white shadow-[var(--sh)]"
-            style={{ background: 'var(--g)' }}
+            className="h-11 rounded-full px-6 font-display text-[15px] font-bold text-[var(--pad)] shadow-sm"
+            style={{ background: 'var(--gp)' }}
           >
             {editingDeck ? 'Simpan Perubahan' : 'Simpan Dek Baharu'}
           </button>
@@ -402,26 +465,26 @@ export function DeckBuilderView({
           Dek Saya ({customDecks.length})
         </h2>
         {customDecks.length === 0 ? (
-          <p className="rounded-2xl border border-[var(--ln)] bg-white p-5 text-xs font-bold text-[var(--mu)]">
+          <p className="rounded-[26px] bg-white p-5 text-xs font-bold text-[var(--mu)] shadow-[var(--sh)]">
             Belum ada dek tersuai. Gunakan borang di atas untuk membina dek kosa kata anda sendiri.
           </p>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {customDecks.map((d) => (
               <div
                 key={d.id}
-                className="flex flex-col gap-2.5 rounded-2xl border border-[var(--ln)] bg-white p-4 shadow-xs"
+                className="flex flex-col gap-3 rounded-[26px] bg-white p-4.5 shadow-[var(--sh)]"
               >
                 <div className="flex items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xl text-white"
-                    style={{ background: d.gradient }}
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-[15px] text-xl"
+                    style={{ backgroundColor: `${d.accent}24` }}
                   >
                     {d.icon}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-display truncate text-[15.5px] font-extrabold text-[var(--ink)]">
+                    <h3 className="font-display truncate text-[16px] font-extrabold text-[var(--ink)]">
                       {d.title}
                     </h3>
                     <p className="text-[11.5px] font-bold text-[var(--mu)]">
@@ -433,7 +496,7 @@ export function DeckBuilderView({
                   <button
                     type="button"
                     onClick={() => onOpenDeck(d)}
-                    className="h-9 flex-1 rounded-xl bg-[var(--vs)] text-xs font-extrabold text-[var(--v2)]"
+                    className="h-9 flex-1 rounded-full bg-[var(--vs)] text-xs font-extrabold text-[var(--v2)]"
                   >
                     Buka &amp; Belajar
                   </button>
@@ -441,7 +504,7 @@ export function DeckBuilderView({
                     type="button"
                     onClick={() => onDeleteDeck(d)}
                     aria-label={`Padam ${d.title}`}
-                    className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--rs)] text-[var(--rd)]"
+                    className="grid h-9 w-9 place-items-center rounded-full bg-[var(--rs)] text-[var(--rd)]"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
