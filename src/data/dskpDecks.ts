@@ -56,7 +56,7 @@ export const DSKP_DECKS: Deck[] = [
     accent: DECK_HUES[0].accent,
     words: [
       { id: 'y1c-1', word: 'pencil', meaning: 'pensel', pos: 'noun', phonetic: '/ˈpen.səl/', example: 'I write with my yellow pencil.' },
-      { id: 'y1c-2', word: 'rubber', meaning: 'pemadam', pos: 'noun', phonetic: '/ˈrʌb.ər/', example: 'May I borrow your rubber, please?' },
+      { id: 'y1c-2', word: 'eraser', meaning: 'pemadam', pos: 'noun', phonetic: '/ɪˈreɪ.zər/', example: 'May I borrow your eraser, please?' },
       { id: 'y1c-3', word: 'ruler', meaning: 'pembaris', pos: 'noun', phonetic: '/ˈruː.lər/', example: 'Use a ruler to draw a straight line.' },
       { id: 'y1c-4', word: 'notebook', meaning: 'buku nota', pos: 'noun', phonetic: '/ˈnəʊt.bʊk/', example: 'She puts her notebook inside the bag.' },
       { id: 'y1c-5', word: 'desk', meaning: 'meja murid', pos: 'noun', phonetic: '/desk/', example: 'Keep your desk neat and clean.' },

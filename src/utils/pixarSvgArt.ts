@@ -80,7 +80,7 @@ export const PIXAR_SVG_SCENES: Record<string, SvgOp[]> = {
     p('M48 142l12-5-7-7z', '#33293F', '#1A1626'),
     p('M128 32l24 24 10-10a10 10 0 0 0-14-14z', '#FF9EB8', '#D4467C'),
   ],
-  rubber: [
+  eraser: [
     e(100, 174, 52, 10),
     p('M48 92 L70 66 L172 66 L150 92 Z', '#FFE0EC', '#FBD3E0'),
     p('M150 92 L172 66 L172 120 L150 146 Z', '#D4467C', '#9E2A56'),
@@ -1246,7 +1246,6 @@ const ALIAS_TO_SCENE: Record<string, keyof typeof PIXAR_SVG_SCENES> = {
 
   // School & Subjects
   notebook: 'book',
-  eraser: 'rubber',
   ruler: 'maths',
   pencilcase: 'bag',
   sharpener: 'pencil',

@@ -259,6 +259,8 @@ export function ClassroomView({
                         <PixarIllustration
                           src={art.src}
                           svgKey={art.svgKey}
+                          fallbackSrc={art.fallbackSrc}
+                          fallbackSvgKey={art.fallbackSvgKey}
                           alt={art.alt}
                           fallbackEmoji={deck.icon}
                           className="h-11 w-14 shrink-0 rounded-[14px] border border-white shadow-xs"

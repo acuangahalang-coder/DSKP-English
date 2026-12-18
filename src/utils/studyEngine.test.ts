@@ -104,17 +104,18 @@ test('buildSentenceQuestions shuffles Super Minds options, matches distinct word
 
   assert.equal(allDecks.length, 68);
 
-  const enrichedChecks: Array<{ id: string; expectedWords: string[] }> = [
-    { id: 'dskp-s1', expectedWords: ['sister', 'brother', 'grandmother', 'grandfather', 'nose', 'ear', 'mouth', 'foot'] },
-    { id: 'sm1-2', expectedWords: ['teddy bear', 'doll', 'toy car', 'circle', 'square', 'triangle', 'star', 'rectangle'] },
-    { id: 'sm1-4', expectedWords: ['orange', 'grapes', 'watermelon', 'mango'] },
-    { id: 'sm2-2', expectedWords: ['hat', 'socks', 'dress'] },
-    { id: 'sm2-4', expectedWords: ['water'] },
-    { id: 'sm3-5', expectedWords: ['bicycle', 'aeroplane'] },
+  const enrichedChecks: Array<{ id: string; year: number; expectedWords: string[] }> = [
+    { id: 'dskp-s1', year: 1, expectedWords: ['sister', 'brother', 'grandmother', 'grandfather', 'nose', 'ear', 'mouth', 'foot'] },
+    { id: 'sm1-2', year: 1, expectedWords: ['teddy bear', 'doll', 'toy car', 'circle', 'square', 'triangle', 'star', 'rectangle'] },
+    { id: 'sm1-4', year: 1, expectedWords: ['orange', 'grapes', 'watermelon', 'mango'] },
+    { id: 'sm2-2', year: 2, expectedWords: ['hat', 'socks', 'dress'] },
+    { id: 'sm2-4', year: 2, expectedWords: ['water'] },
+    { id: 'sm3-5', year: 3, expectedWords: ['bicycle', 'aeroplane'] },
   ];
   for (const check of enrichedChecks) {
     const targetDeck = allDecks.find((d) => d.id === check.id);
     assert.ok(targetDeck, `Missing enriched deck ${check.id}`);
+    assert.equal(targetDeck.year, check.year, `Expected deck ${check.id} to match Tahun ${check.year}`);
     assert.ok((targetDeck.sentenceQuestions?.length ?? 0) >= 5, `Expected enriched sentenceQuestions in ${check.id}`);
     const wordSet = new Set(targetDeck.words.map((w) => w.word.toLowerCase()));
     for (const term of check.expectedWords) {
@@ -123,6 +124,28 @@ test('buildSentenceQuestions shuffles Super Minds options, matches distinct word
   }
 
   for (const deck of allDecks) {
+    const seenWords = new Set<string>();
+    const seenMeanings = new Set<string>();
+    for (const w of deck.words) {
+      const lw = w.word.trim().toLowerCase();
+      const lm = w.meaning.trim().toLowerCase();
+      assert.ok(!seenWords.has(lw), `Duplicate English word "${w.word}" in ${deck.id}`);
+      assert.ok(!seenMeanings.has(lm), `Duplicate Malay meaning "${w.meaning}" in ${deck.id}`);
+      seenWords.add(lw);
+      seenMeanings.add(lm);
+    }
+
+    const quizQs = buildQuizQuestions(deck.words, allWords, () => 0.42);
+    for (const qq of quizQs) {
+      assert.equal(qq.options.length, 4, `Expected 4 quiz options in ${deck.id}`);
+      assert.equal(
+        new Set(qq.options.map((o) => o.label.trim().toLowerCase())).size,
+        4,
+        `Expected 4 unique quiz option meanings for ${deck.id}:${qq.word.word}`
+      );
+      assert.equal(qq.options.filter((o) => o.isCorrect).length, 1);
+    }
+
     const qs = buildSentenceQuestions(deck, allWords, () => 0.57);
     assert.ok(qs.length > 0, `Expected sentence questions for ${deck.id}`);
     for (const q of qs) {

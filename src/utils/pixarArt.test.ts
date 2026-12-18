@@ -137,7 +137,7 @@ test('all 60 reference Padan Kata words exist in existing 68 decks and resolve t
   assert.equal(builtInDecks.length, 68, 'Must not add any extra deck beyond 68');
 
   const referenceWords = [
-    'chair', 'desk', 'rubber', 'ruler', 'notebook', 'pencil case',
+    'chair', 'desk', 'eraser', 'ruler', 'notebook', 'pencil case',
     'cat', 'dog', 'bird', 'fish', 'rabbit', 'elephant',
     'apple', 'banana', 'orange', 'grapes', 'watermelon', 'mango',
     'eye', 'nose', 'ear', 'mouth', 'hand', 'foot',
@@ -165,7 +165,7 @@ test('all 60 reference Padan Kata words exist in existing 68 decks and resolve t
 
     const resolvedMatch = matches.some(({ word, deck }) => {
       const art = getWordPixarArtwork(word, deck);
-      if (art.svgKey === 'desk' || art.svgKey === 'rubber' || art.svgKey === 'rect' || art.svgKey === 'rectangle') {
+      if (art.svgKey === 'desk' || art.svgKey === 'eraser' || art.svgKey === 'rect' || art.svgKey === 'rectangle') {
         return true;
       }
       return art.src.startsWith(FLUENT_URL_PREFIX) && Boolean(art.fallbackSvgKey && PIXAR_SVG_SCENES[art.fallbackSvgKey]);

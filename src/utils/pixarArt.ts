@@ -98,9 +98,9 @@ export const WORD_PIXAR_ART: Record<string, PixarAsset> = {
   'y1c-1': { src: '/src/assets/images/words/y1c-1.jpg', alt: 'Ilustrasi 3D Pixar pensel kayu kuning' },
   'y1c-2': {
     src: '',
-    svgKey: 'rubber',
+    svgKey: 'eraser',
     fallbackSrc: '/src/assets/images/words/y1c-2.jpg',
-    alt: 'Ilustrasi 3D pemadam getah pastel (rubber)',
+    alt: 'Ilustrasi 3D pemadam getah pastel (eraser)',
   },
   'y1c-3': {
     src: fluent3dUrl('Straight ruler'),
@@ -277,15 +277,9 @@ export const EXACT_WORD_TERM_MAP: Record<string, PixarAsset> = {
     fallbackSrc: '/src/assets/images/words/y1c-5.jpg',
     alt: 'Ilustrasi 3D meja murid (desk)',
   },
-  rubber: {
-    src: '',
-    svgKey: 'rubber',
-    fallbackSrc: '/src/assets/images/words/y1c-2.jpg',
-    alt: 'Ilustrasi 3D pemadam (rubber)',
-  },
   eraser: {
     src: '',
-    svgKey: 'rubber',
+    svgKey: 'eraser',
     fallbackSrc: '/src/assets/images/words/y1c-2.jpg',
     alt: 'Ilustrasi 3D pemadam (eraser)',
   },

@@ -166,10 +166,19 @@ export function buildQuizQuestions(
 ): QuizQuestion[] {
   const pool = distractorPool.length >= 4 ? distractorPool : words;
   return shuffleArray(words, rng).map((word) => {
-    const others = shuffleArray(
-      pool.filter((p) => p.id !== word.id && p.meaning.toLowerCase() !== word.meaning.toLowerCase()),
+    const targetMeaning = word.meaning.trim().toLowerCase();
+    const seenMeanings = new Set<string>([targetMeaning]);
+    const others: VocabWord[] = [];
+    for (const candidate of shuffleArray(
+      pool.filter((p) => p.id !== word.id),
       rng
-    ).slice(0, 3);
+    )) {
+      const m = candidate.meaning.trim().toLowerCase();
+      if (!m || seenMeanings.has(m)) continue;
+      seenMeanings.add(m);
+      others.push(candidate);
+      if (others.length === 3) break;
+    }
 
     const options = shuffleArray(
       [
@@ -274,12 +283,18 @@ export function buildSentenceQuestions(
           ? word.example.replace(regex, '___')
           : `The word for "${word.meaning}" is ___.`;
 
-      const distractors = shuffleArray(
-        pool.filter((p) => p.id !== word.id && p.word.toLowerCase() !== word.word.toLowerCase()),
+      const seenWords = new Set<string>([word.word.trim().toLowerCase()]);
+      const distractors: string[] = [];
+      for (const candidate of shuffleArray(
+        pool.filter((p) => p.id !== word.id),
         rng
-      )
-        .slice(0, 3)
-        .map((p) => p.word);
+      )) {
+        const w = candidate.word.trim().toLowerCase();
+        if (!w || seenWords.has(w)) continue;
+        seenWords.add(w);
+        distractors.push(candidate.word);
+        if (distractors.length === 3) break;
+      }
 
       const options = shuffleArray([word.word, ...distractors], rng);
       return {

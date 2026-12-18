@@ -207,12 +207,12 @@ const RAW_SM1: Array<{
     title: 'At School',
     icon: '🏫',
     vocab:
-      'pen~pen~ink tool;rubber~pemadam~removes marks;pencil~pensel~draws;book~buku~read;bag~beg~carries books;desk~meja~write on',
+      'pen~pen~ink tool;eraser~pemadam~removes marks;pencil~pensel~draws;book~buku~read;bag~beg~carries books;desk~meja~write on',
     qs: [
-      ['School', 'Put your books inside your ___.', 'Masukkan buku ke dalam beg.', ['bag', 'desk', 'rubber', 'pen'], 0],
+      ['School', 'Put your books inside your ___.', 'Masukkan buku ke dalam beg.', ['bag', 'desk', 'eraser', 'pen'], 0],
       ['School', 'Use a ___ to draw a picture.', 'Guna pensel untuk melukis.', ['pencil', 'bag', 'desk', 'book'], 0],
-      ['School', 'Use a ___ to clean mistakes.', 'Guna pemadam untuk padam.', ['rubber', 'book', 'pen', 'bag'], 0],
-      ['School', 'Open your ___ to page five.', 'Buka buku ke muka surat lima.', ['book', 'rubber', 'pencil', 'desk'], 0],
+      ['School', 'Use your ___ to clean mistakes.', 'Guna pemadam untuk padam.', ['eraser', 'book', 'pen', 'bag'], 0],
+      ['School', 'Open your ___ to page five.', 'Buka buku ke muka surat lima.', ['book', 'eraser', 'pencil', 'desk'], 0],
     ],
   },
   {
@@ -303,10 +303,10 @@ const RAW_SMX: Array<[YearLevel, SmUnitTuple[]]> = [
         'My Clothes',
         '👕',
         "I'm wearing a {}.",
-        'trousers~seluar~for legs;shoes~kasut~on feet;coat~kot~warm jacket;cap~topi~hat with peak;shirt~kemeja~upper clothing;hat~topi~wear on head;socks~stoking~wear inside shoes;dress~gaun~one-piece outfit',
+        'trousers~seluar~for legs;shoes~kasut~on feet;coat~kot~warm jacket;cap~topi kep~hat with peak;shirt~kemeja~upper clothing;hat~topi~wear on head;socks~stoking~wear inside shoes;dress~gaun~one-piece outfit',
         [
           ['Wearing', "I'm ___ a coat.", 'Memakai kot.', ['wearing', 'wear', 'wore', 'wears'], 0],
-          ['He', "He's ___ a cap.", 'Memakai topi.', ['wearing', 'wears', 'wear', 'wore'], 0],
+          ['He', "He's ___ a cap.", 'Memakai topi kep.', ['wearing', 'wears', 'wear', 'wore'], 0],
           ['Question', 'What ___ you wearing?', 'Apa dipakai?', ['are', 'is', 'do', 'does'], 0],
           ['Put', '___ on your shoes.', 'Pakai kasut.', ['Put', 'Take', 'Sit', 'Open'], 0],
           ['Clothes', 'Put on your ___ under the hot sun.', 'Pakai topi di bawah matahari.', ['hat', 'socks', 'shoes', 'dress'], 0],
@@ -456,7 +456,7 @@ const RAW_SMX: Array<[YearLevel, SmUnitTuple[]]> = [
         'Getting Around',
         '🚌',
         'I go by {}.',
-        'bus~bas~for many people;car~kereta~small vehicle;boat~bot~on water;train~kereta api~on rails;plane~kapal terbang~in air;bicycle~basikal~two-wheel ride;aeroplane~kapal terbang~flies in the sky',
+        'bus~bas~for many people;car~kereta~small vehicle;boat~bot~on water;train~kereta api~on rails;plane~pesawat udara~in air;bicycle~basikal~two-wheel ride;aeroplane~kapal terbang~flies in the sky',
         [
           ['Going to', "I'm ___ to take boat.", 'Akan naik bot.', ['going', 'go', 'goes', 'gone'], 0],
           ['How', 'How do you ___ to school?', 'Bagaimana ke sekolah?', ['come', 'comes', 'coming', 'came'], 0],

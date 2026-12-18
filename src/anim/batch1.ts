@@ -73,7 +73,7 @@ export const BATCH1_SVG_MARKUP: Record<string, string> = {
     eyes(100, 116, 24, 6) +
     sm(100, 124, 12),
 
-  rubber:
+  eraser:
     P('M48,92 L70,66 L172,66 L150,92 Z', 'url(#pinkL)') +
     P('M48,92 L70,66 L172,66 L150,92 Z', '#fff', 'opacity=".28"') +
     P('M150,92 L172,66 L172,120 L150,146 Z', 'url(#pinkD)') +
